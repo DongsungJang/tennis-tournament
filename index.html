@@ -29,7 +29,7 @@ button{cursor:pointer}
 .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;padding:8px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
 .seg button{border:0;background:transparent;padding:6px 13px;font-weight:600;font-size:14px;white-space:nowrap}
-@media (max-width:420px){.topbar{gap:4px}.seg button{padding:5px 10px;font-size:13.5px}.tb-btn{padding:5px 9px;font-size:13px}}
+@media (max-width:420px){.topbar{gap:4px;padding:8px 10px}.seg button{padding:5px 9px;font-size:13.5px}.tb-btn{padding:5px 8px;font-size:13px}.tb-lbl{display:none}}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .tb-btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 11px;font-size:13.5px;white-space:nowrap}
 .tb-btn:hover{border-color:var(--accent)}
@@ -135,6 +135,29 @@ table.plain td.l{text-align:left}
 .g-note{margin:8px 2px 0;background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line);border-radius:9px;padding:6px 10px;font-size:12.5px}
 .g-warn{font-size:11.5px;color:var(--muted);margin:6px 2px 0}
 
+/* ---------- 추출 화면 (모든 클래스에 x- 접두사) ---------- */
+.x-wrap{max-width:640px;margin:0 auto}
+.x-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
+.x-status{font-size:12.5px;color:var(--muted);margin-right:auto}
+.x-status.x-dirty{color:var(--warn-ink);font-weight:700}
+.tb-btn.x-pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.tb-btn:disabled{opacity:.45;cursor:not-allowed}
+.tb-btn:disabled:hover{border-color:var(--line)}
+.x-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin:0 0 6px}
+.x-in{width:100%;min-width:0;border:1px solid var(--line);border-radius:6px;background:var(--pbg,var(--card));color:var(--pfg,var(--ink));padding:4px 6px;font-size:inherit}
+.x-in:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.x-head .x-in{font-size:14px}
+.x-head .x-title{font-weight:700}
+.x-table .g-n .x-in{text-align:center;font-weight:700;padding:4px 0;border-radius:5px;letter-spacing:-.03em}
+.x-table .g-n .x-in[class*="pc"]{border-color:transparent}
+.x-table .g-t .x-in{text-align:center;font-weight:700;padding:4px 0;border:0;background:transparent}
+.x-table .g-rb .x-in{font-size:1em;background:var(--card)}
+.x-notes{width:100%;min-height:130px;margin-top:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:7px 9px;font:13px/1.55 inherit;font-family:inherit;resize:vertical}
+.x-help{font-size:12px;color:var(--muted);margin:8px 2px 0}
+.img-dlg .box{max-height:calc(100vh - 32px);display:flex;flex-direction:column}
+.img-dlg .x-img-wrap{overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fff;min-height:0;flex:1}
+.img-dlg img{display:block;width:100%;height:auto}
+
 .copy-dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
 .copy-dlg.open{display:flex}
 .copy-dlg .box{background:var(--card);border-radius:14px;padding:14px;width:min(560px,100%)}
@@ -148,6 +171,7 @@ table.plain td.l{text-align:left}
   <div class="seg" role="group" aria-label="보기 전환">
     <button id="btn-detail" type="button" aria-pressed="false">상세</button>
     <button id="btn-summary" type="button" aria-pressed="true">요약</button>
+    <button id="btn-extract" type="button" aria-pressed="false">추출</button>
   </div>
   <span class="spacer"></span>
   <button class="tb-btn" id="btn-reroll" type="button" title="시드를 바꿔 다시 편성">다른 조합으로</button>
@@ -173,6 +197,7 @@ table.plain td.l{text-align:left}
   <main id="main">
     <section id="detail" hidden></section>
     <section id="summary"></section>
+    <section id="extract" hidden></section>
   </main>
 </div>
 
@@ -181,6 +206,13 @@ table.plain td.l{text-align:left}
     <p style="margin:0 0 8px;font-size:14px">자동 복사가 막혀 있어요. 아래 텍스트를 길게 눌러 복사하세요.</p>
     <textarea id="copy-ta" readonly></textarea>
     <div class="row-btns" style="justify-content:flex-end"><button class="tb-btn" id="copy-close" type="button">닫기</button></div>
+  </div>
+</div>
+<div class="copy-dlg img-dlg" id="img-dlg" role="dialog" aria-modal="true" aria-label="대진표 사진">
+  <div class="box">
+    <p style="margin:0 0 8px;font-size:14px">사진을 만들었어요. 다운로드가 안 되면 아래 사진을 길게 눌러 저장하세요.</p>
+    <div class="x-img-wrap"><img id="img-out" alt="대진표 사진"></div>
+    <div class="row-btns" style="justify-content:flex-end"><button class="tb-btn" id="img-down" type="button">다시 다운로드</button><button class="tb-btn" id="img-close" type="button">닫기</button></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -631,7 +663,7 @@ function shortNames(names){
     pgames: null,
     excl: null,
     group: (function(){ var g = load('group', []); return Array.isArray(g) ? g.filter(function(x, i){ return x === (x | 0) && x >= 0 && x < 14 && g.indexOf(x) === i; }).slice(0, 4) : []; })(),
-    mode: load('mode', 'summary') === 'detail' ? 'detail' : 'summary',
+    mode: ['detail', 'summary', 'extract'].indexOf(load('mode', 'summary')) >= 0 ? load('mode', 'summary') : 'summary',
     theme: ['auto', 'light', 'dark'].indexOf(load('theme', 'auto')) >= 0 ? load('theme', 'auto') : 'auto'
   };
   var result = null, info = null, colors = null;
@@ -651,21 +683,22 @@ function shortNames(names){
   function applyTheme(){
     var t = state.theme === 'auto' ? (mq && mq.matches ? 'dark' : 'light') : state.theme;
     document.documentElement.setAttribute('data-theme', t);
-    $('btn-theme').textContent = state.theme === 'auto' ? '◐ 자동' : state.theme === 'light' ? '☀ 밝게' : '☾ 어둡게';
+    $('btn-theme').innerHTML = state.theme === 'auto' ? '◐<span class="tb-lbl"> 자동</span>' : state.theme === 'light' ? '☀<span class="tb-lbl"> 밝게</span>' : '☾<span class="tb-lbl"> 어둡게</span>';
   }
   if (mq){ if (mq.addEventListener) mq.addEventListener('change', applyTheme); else if (mq.addListener) mq.addListener(applyTheme); }
   $('btn-theme').onclick = function(){ state.theme = { auto: 'light', light: 'dark', dark: 'auto' }[state.theme]; save('theme', state.theme); applyTheme(); };
 
   // ---- 모드 ----
   function applyMode(){
-    document.body.classList.toggle('mode-summary', state.mode === 'summary');
-    $('btn-detail').setAttribute('aria-pressed', state.mode === 'detail');
-    $('btn-summary').setAttribute('aria-pressed', state.mode === 'summary');
-    $('detail').hidden = state.mode !== 'detail';
-    $('summary').hidden = state.mode !== 'summary';
+    document.body.classList.toggle('mode-summary', state.mode !== 'detail');
+    ['detail', 'summary', 'extract'].forEach(function(m){
+      $('btn-' + m).setAttribute('aria-pressed', state.mode === m);
+      $(m).hidden = state.mode !== m;
+    });
   }
   $('btn-detail').onclick = function(){ state.mode = 'detail'; save('mode', 'detail'); applyMode(); };
   $('btn-summary').onclick = function(){ state.mode = 'summary'; save('mode', 'summary'); applyMode(); };
+  $('btn-extract').onclick = function(){ state.mode = 'extract'; save('mode', 'extract'); applyMode(); };
 
   // ---- 설정 ----
   function renderInputs(){
@@ -799,7 +832,7 @@ function shortNames(names){
   }
   function renderInvalid(){
     var h = '<div class="notice">지금 지정으로는 대진표를 만들 수 없어요(합계가 8의 배수가 아니거나, 칠 수 있는 세션보다 많은 게임, 또는 한 판에 빠지는 사람이 너무 많음). 상세 화면의 설정에서 게임 수나 첫판/막판 제외를 고치거나 자동으로 맞춰 주세요.<br><button class="tb-btn" type="button" data-fit="1" style="margin-top:6px">자동으로 맞추기</button></div>';
-    $('summary').innerHTML = h; $('detail').innerHTML = h;
+    $('summary').innerHTML = h; $('detail').innerHTML = h; $('extract').innerHTML = h; xDirty = false;
   }
   // 첫판/마지막판 제외 명단 (이름 가나다순)
   function exclText(nm){
@@ -820,7 +853,7 @@ function shortNames(names){
     if (!result) return;
     setColorCss(); renderGroup();
     var nm = names(), sh = shortNames(nm);
-    renderSummary(nm, sh); renderDetail(nm, sh);
+    renderSummary(nm, sh); renderDetail(nm, sh); renderExtract();
   }
 
   function tierText(){ return colors.tiers.map(function(t){ return t.name + ' ' + t.from + '~' + t.to + '번'; }).join(' · '); }
@@ -904,6 +937,214 @@ function shortNames(names){
     h += '</tbody></table></div><p class="legend">칸 = 같은 편/상대 편 횟수. 노란 칸은 한쪽이라도 2회 이상. 참가자 색은 실력대 3구간(' + tierText() + '), 같은 구간 안에서는 명도만 다름. 글자 명암비 최소 ' + colors.minCRLight.toFixed(1) + ':1 (다크 ' + colors.minCRDark.toFixed(1) + ':1).</p>';
     $('detail').innerHTML = h;
   }
+
+  // ---- 추출: 편집 → 저장 → 사진으로 저장 ----
+  // 편집본(draft)은 글자 그대로 저장된다. 편성 결과가 바뀌어도 사용자가 고친 편집본은 덮어쓰지 않는다.
+  var draft = null, xDirty = false;
+  function bracketSig(){ return JSON.stringify([state.n, state.seed, names(), state.pgames, state.excl, activeGroup()]); }
+  function draftOk(d){
+    return d && typeof d.title === 'string' && typeof d.sub === 'string' && typeof d.notes === 'string' && Array.isArray(d.rows) && d.rows.length > 0 &&
+      d.rows.every(function(r){ return r && typeof r.t === 'string' && typeof r.rest === 'string' && Array.isArray(r.p) && r.p.length === 8 && r.p.every(function(x){ return typeof x === 'string'; }); });
+  }
+  function draftFromResult(){
+    var nm = names(), sh = shortNames(nm), st = result.st, L = [];
+    L.push('휴식 ' + restLabel() + '씩 · 3연속 ' + info.triplePlayers + '명');
+    var xs = exclText(nm); if (xs) L.push(xs);
+    var gl = groupLine(sh); if (gl) L.push(gl);
+    var gs = groups();
+    if (gs.length === 1) L.push('전원 ' + gs[0].games + '경기');
+    else gs.forEach(function(g){ L.push(g.games + '경기: ' + byName(g.ids, sh).map(function(id){ return sh[id]; }).join(', ')); });
+    if (gs.length > 1) L.push(gs[gs.length - 1].games + '경기 하시는 분들은 경기 사이 간격이 길게 뜰 수 있어요. 몸이 식지 않도록 일찍 오셔서 충분히 몸을 풀어 주세요!');
+    var rows = [];
+    for (var s = 0; s < SES; s++){
+      var p = st[s];
+      rows.push({ t: TIMES[s], p: p.slice(0, 8).map(function(id){ return sh[id]; }), rest: byName(p.slice(8), sh).map(function(id){ return sh[id]; }).join(', ') });
+    }
+    return { sig: bracketSig(), edited: false, title: '테니스 복식 대진표', sub: state.n + '명 · ' + SES + '세션 · ' + TIMES[0] + '–' + ENDS[SES - 1], rows: rows, notes: L.join('\n') };
+  }
+  // 칸에 적힌 이름이 참가자(줄임 이름 또는 전체 이름)와 같으면 그 사람 색을 쓴다
+  function nameIndex(){
+    var nm = names(), sh = shortNames(nm), m = {};
+    nm.forEach(function(x, i){ m[x.trim()] = i; });
+    sh.forEach(function(x, i){ m[x.trim()] = i; });
+    return m;
+  }
+  function pcClass(m, txt){ var id = m[String(txt).trim()]; return id == null ? '' : ' pc' + id; }
+  function splitRest(t){ return t.split(/[,，、\/]+/).map(function(x){ return x.trim(); }).filter(Boolean); }
+
+  function renderExtract(){
+    if (!draft){ var d = load('draft', null); if (draftOk(d)) draft = d; }
+    if (!draft || (!draft.edited && draft.sig !== bracketSig())){ draft = draftFromResult(); xDirty = false; }
+    if (xDirty){ xStatus(); return; }   // 고치는 중인 칸은 건드리지 않음
+    var m = nameIndex(), h = '';
+    h += '<div class="x-wrap"><div class="x-bar"><span class="x-status" id="x-status"></span>';
+    h += '<button class="tb-btn" type="button" data-x="undo">되돌리기</button>';
+    h += '<button class="tb-btn" type="button" data-x="save">저장</button>';
+    h += '<button class="tb-btn x-pri" type="button" data-x="png">사진으로 저장</button></div>';
+    h += '<div id="x-stale"></div>';
+    h += '<div class="x-head"><input class="x-in x-title" data-k="title" value="' + esc(draft.title) + '" aria-label="제목"><input class="x-in" data-k="sub" value="' + esc(draft.sub) + '" aria-label="부제"></div>';
+    h += '<table class="g-table x-table"><colgroup><col class="g-col-t">';
+    for (var c = 0; c < 2; c++) h += '<col class="g-col-n"><col class="g-col-n"><col class="g-col-v"><col class="g-col-n"><col class="g-col-n">';
+    h += '</colgroup><thead><tr><th class="g-th g-t">시작</th><th class="g-th" colspan="5">1번 코트</th><th class="g-th g-c2" colspan="5">2번 코트</th></tr></thead><tbody>';
+    draft.rows.forEach(function(r, s){
+      function cell(k, extra){ return '<td class="g-n ' + (extra || '') + '"><input class="x-in' + pcClass(m, r.p[k]) + '" data-r="' + s + '" data-c="' + k + '" value="' + esc(r.p[k]) + '" aria-label="' + (s + 1) + '세션 ' + (k < 4 ? 1 : 2) + '번 코트 ' + (k % 4 + 1) + '번째"></td>'; }
+      h += '<tr class="g-tr"><td class="g-t"><input class="x-in" data-r="' + s + '" data-k="t" value="' + esc(r.t) + '" aria-label="' + (s + 1) + '세션 시작 시간"></td>';
+      h += cell(0) + cell(1) + '<td class="g-v">vs</td>' + cell(2) + cell(3);
+      h += cell(4, 'g-c2') + cell(5) + '<td class="g-v">vs</td>' + cell(6) + cell(7) + '</tr>';
+      h += '<tr class="g-rr"><td class="g-t"></td><td class="g-rb" colspan="10"><input class="x-in" data-r="' + s + '" data-k="rest" value="' + esc(r.rest) + '" placeholder="휴식 (쉼표로 구분)" aria-label="' + (s + 1) + '세션 휴식"></td></tr>';
+    });
+    h += '</tbody></table>';
+    h += '<textarea class="x-notes" data-k="notes" aria-label="아래 안내 문구">' + esc(draft.notes) + '</textarea>';
+    h += '<p class="x-help">칸을 눌러 이름·시간·휴식·안내 문구를 고친 뒤 <b>저장</b>을 누르고, <b>사진으로 저장</b>을 누르면 PNG로 내려받습니다. 참가자 이름과 같게 적으면 그 사람 색이 그대로 들어갑니다. 여기서 고친 내용은 상세·요약 화면에는 반영되지 않습니다.</p>';
+    h += '</div>';
+    $('extract').innerHTML = h;
+    xStatus();
+  }
+  function xStatus(){
+    var st = $('x-status'); if (!st) return;
+    st.textContent = xDirty ? '고친 내용이 아직 저장되지 않았어요' : draft.edited ? '저장됨 · 직접 고친 대진표' : '저장됨 · 현재 대진표 그대로';
+    st.classList.toggle('x-dirty', xDirty);
+    var png = document.querySelector('#extract [data-x="png"]'); if (png) png.disabled = xDirty;
+    var stale = result && draft.edited && draft.sig !== bracketSig();
+    $('x-stale').innerHTML = stale ? '<p class="notice">설정이 바뀌어 대진표가 새로 편성됐어요. 아래는 예전에 고쳐 둔 대진표입니다. <button class="tb-btn" type="button" data-x="reload">새 대진표 불러오기</button></p>' : '';
+  }
+  function readInputs(){
+    var d = { sig: draft.sig, edited: true, title: draft.title, sub: draft.sub, notes: draft.notes, rows: draft.rows.map(function(r){ return { t: r.t, p: r.p.slice(), rest: r.rest }; }) };
+    Array.prototype.forEach.call($('extract').querySelectorAll('[data-k],[data-c]'), function(el){
+      var v = el.value, r = el.getAttribute('data-r'), k = el.getAttribute('data-k');
+      if (r == null) d[k] = v;
+      else if (k) d.rows[+r][k] = v;
+      else d.rows[+r].p[+el.getAttribute('data-c')] = v;
+    });
+    return d;
+  }
+  $('extract').addEventListener('input', function(e){
+    var el = e.target; if (!el.classList.contains('x-in') && !el.classList.contains('x-notes')) return;
+    if (el.hasAttribute('data-c')){ el.className = 'x-in' + pcClass(nameIndex(), el.value); }
+    if (!xDirty){ xDirty = true; xStatus(); }
+  });
+  $('extract').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-x]') : null; if (!b || b.disabled) return;
+    var a = b.getAttribute('data-x');
+    if (a === 'save'){ draft = readInputs(); save('draft', draft); xDirty = false; renderExtract(); toast('저장했어요'); }
+    else if (a === 'undo'){ if (!xDirty) { toast('되돌릴 내용이 없어요'); return; } xDirty = false; renderExtract(); toast('마지막 저장 상태로 되돌렸어요'); }
+    else if (a === 'reload'){
+      if (!confirm('고쳐 둔 내용을 버리고 지금 대진표로 다시 불러올까요?')) return;
+      draft = draftFromResult(); save('draft', draft); xDirty = false; renderExtract();
+    }
+    else if (a === 'png') savePng();
+  });
+
+  // ---- 사진(PNG) 그리기: 라이브러리 없이 canvas에 직접 그린다 ----
+  function drawBracket(ctx, d, paint){
+    var W = 760, P = 26, x0 = P, tw = W - 2 * P, y = P;
+    var FONT = getComputedStyle(document.body).fontFamily;
+    var C = { bg: '#ffffff', ink: '#1b1e23', muted: '#5f6670', line: '#dfe2e7', strong: '#2b2f36', rest: '#f0f2f5', chip: '#eef1f5' };
+    var m = nameIndex(), pal = colors.players;
+    function font(sz, bold){ ctx.font = (bold ? '700 ' : '400 ') + sz + 'px ' + FONT; }
+    function rr(x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+    function text(t, x, y, align, color){ if (!paint) return; ctx.textAlign = align; ctx.fillStyle = color; ctx.fillText(t, x, y); }
+    function colorOf(t){ var id = m[String(t).trim()]; return id == null ? null : pal[id]; }
+    function fitText(t, maxW, sz, bold){ var s = sz; font(s, bold); while (s > 9 && ctx.measureText(t).width > maxW){ s -= .5; font(s, bold); } return s; }
+    function wrap(t, maxW){
+      var out = [], cur = '';
+      Array.from(t).forEach(function(ch){ if (ctx.measureText(cur + ch).width > maxW && cur){ out.push(cur); cur = ch.trim() ? ch : ''; } else cur += ch; });
+      if (cur) out.push(cur); return out;
+    }
+    ctx.textBaseline = 'middle';
+    if (paint){ ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, 99999); }
+    // 제목 줄
+    font(15); var subW = Math.min(ctx.measureText(d.sub).width, tw * .55);
+    fitText(d.title, tw - subW - 12, 25, true);
+    text(d.title, x0, y + 15, 'left', C.ink);
+    fitText(d.sub, tw * .55, 15); text(d.sub, x0 + tw, y + 17, 'right', C.muted);
+    y += 30 + 12;
+    // 표
+    var cT = tw * .12, cN = tw * .0975, cV = tw * .05, top = y;
+    var xs = [x0 + cT]; // 각 열의 왼쪽 x
+    [cN, cN, cV, cN, cN, cN, cN, cV, cN, cN].forEach(function(w, i){ xs.push(xs[i] + w); });
+    var nameX = [0, 1, 3, 4, 5, 6, 8, 9].map(function(i){ return xs[i]; });
+    var hh = 34;
+    font(13, true);
+    text('시작', x0 + cT / 2, y + hh / 2, 'center', C.muted);
+    text('1번 코트', (xs[0] + xs[5]) / 2, y + hh / 2, 'center', C.muted);
+    text('2번 코트', (xs[5] + xs[10]) / 2, y + hh / 2, 'center', C.muted);
+    y += hh;
+    if (paint){ ctx.fillStyle = C.line; ctx.fillRect(x0, y - .5, tw, 1); }
+    var gh = 44, chipH = 26;
+    d.rows.forEach(function(r, s){
+      // 경기 줄
+      fitText(r.t, cT - 6, 17, true); text(r.t, x0 + cT / 2, y + gh / 2, 'center', C.ink);
+      r.p.forEach(function(nmTxt, k){
+        var cx = nameX[k], c = colorOf(nmTxt), t = nmTxt.trim();
+        if (paint && t){ rr(cx + 3, y + (gh - 32) / 2, cN - 6, 32, 6); ctx.fillStyle = c ? c.bg : C.chip; ctx.fill(); }
+        fitText(t, cN - 10, 16, true); text(t, cx + cN / 2, y + gh / 2 + 1, 'center', c ? c.fg : C.ink);
+      });
+      font(12, true); text('vs', xs[2] + cV / 2, y + gh / 2, 'center', C.muted); text('vs', xs[7] + cV / 2, y + gh / 2, 'center', C.muted);
+      y += gh;
+      // 휴식 줄 (칩을 줄바꿈하며 배치)
+      var names_ = splitRest(r.rest), lx = xs[0] + 8, maxX = x0 + tw - 6, lines = 1, pos = [];
+      font(13, true); var lblW = ctx.measureText('휴식').width + 8, cx2 = lx + lblW, ly = 0;
+      names_.forEach(function(t){
+        font(13.5, true); var w = Math.min(ctx.measureText(t).width + 12, maxX - lx - lblW);
+        if (cx2 + w > maxX && cx2 > lx + lblW){ lines++; ly += chipH + 4; cx2 = lx + lblW; }
+        pos.push({ t: t, x: cx2, y: ly, w: w }); cx2 += w + 4;
+      });
+      var rh = lines * (chipH + 4) + 8;
+      if (paint){
+        ctx.fillStyle = C.rest;
+        if (s < d.rows.length - 1) ctx.fillRect(x0, y, tw, rh);
+        else { ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + tw, y); ctx.arcTo(x0 + tw, y + rh, x0, y + rh, 10); ctx.arcTo(x0, y + rh, x0, y, 10); ctx.closePath(); ctx.fill(); }
+      }
+      font(13, true); text('휴식', lx, y + 4 + chipH / 2 + 2, 'left', C.muted);
+      pos.forEach(function(q){
+        var c = colorOf(q.t), yy = y + 6 + q.y;
+        if (paint){ rr(q.x, yy, q.w, chipH, 5); ctx.fillStyle = c ? c.bg : C.chip; ctx.fill(); }
+        fitText(q.t, q.w - 8, 13.5, true); text(q.t, q.x + q.w / 2, yy + chipH / 2 + 1, 'center', c ? c.fg : C.ink);
+      });
+      y += rh;
+      if (paint && s < d.rows.length - 1){ ctx.fillStyle = C.line; ctx.fillRect(x0, y - .5, tw, 1); }
+    });
+    if (paint){
+      ctx.fillStyle = C.strong; ctx.fillRect(xs[0] - 1.25, top, 2.5, y - top); ctx.fillRect(xs[5] - 1.25, top, 2.5, y - top);
+      rr(x0 + .5, top + .5, tw - 1, y - top - 1, 10); ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.stroke();
+    }
+    y += 14;
+    // 안내 문구
+    font(14.5);
+    d.notes.split('\n').forEach(function(line){
+      if (!line.trim()){ y += 8; return; }
+      wrap(line, tw - 4).forEach(function(l){ text(l, x0 + 2, y + 11, 'left', C.ink); y += 22; });
+    });
+    return Math.ceil(y + P - 6);
+  }
+  var lastPng = null;
+  function pngName(){ var t = new Date(); return 'tennis-bracket_' + t.getFullYear() + ('0' + (t.getMonth() + 1)).slice(-2) + ('0' + t.getDate()).slice(-2) + '.png'; }
+  function downloadPng(){
+    if (!lastPng) return;
+    var bin = atob(lastPng.split(',')[1]), u8 = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    var url = URL.createObjectURL(new Blob([u8], { type: 'image/png' }));
+    var a = document.createElement('a'); a.href = url; a.download = pngName();
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  }
+  function savePng(){
+    if (xDirty){ toast('먼저 저장을 눌러 주세요'); return; }
+    if (!colors) return;
+    var SC = 2, cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+    cv.width = 760; cv.height = 10;
+    var H = drawBracket(ctx, draft, false);
+    cv.width = 760 * SC; cv.height = H * SC;
+    ctx = cv.getContext('2d'); ctx.scale(SC, SC);
+    drawBracket(ctx, draft, true);
+    try { lastPng = cv.toDataURL('image/png'); } catch (e) { toast('사진을 만들지 못했어요'); return; }
+    $('img-out').src = lastPng;
+    $('img-dlg').classList.add('open');
+    downloadPng();
+  }
+  $('img-down').onclick = downloadPng;
+  $('img-close').onclick = function(){ $('img-dlg').classList.remove('open'); };
 
   // ---- 복사 ----
   function bracketText(){
