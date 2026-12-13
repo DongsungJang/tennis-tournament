@@ -47,8 +47,8 @@ body.mode-summary .layout{padding-top:10px}
 .field{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .field select{padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
 .names{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;gap:5px 6px;align-items:center}
-.xsel{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:5px 0;width:52px;font-size:12px;font-weight:600;color:var(--muted)}
-.xsel[data-x="1"],.xsel[data-x="2"]{background:var(--warn-bg);color:var(--warn-ink);border-color:var(--warn-line)}
+.xsel{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:5px 0;width:58px;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;letter-spacing:-.03em}
+.xsel[data-x="1"],.xsel[data-x="2"],.xsel[data-x="3"]{background:var(--warn-bg);color:var(--warn-ink);border-color:var(--warn-line)}
 .gsel{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .gsel button{border:0;background:var(--card);padding:5px 8px;font-size:12.5px;font-weight:600;color:var(--muted)}
 .gsel button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
@@ -64,6 +64,15 @@ body.mode-summary .layout{padding-top:10px}
 .grp-list button{border:1px solid var(--line);border-radius:999px;background:var(--card);padding:4px 10px;font-size:12.5px;color:var(--muted)}
 .grp-list button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
 .grp-note{font-size:12.5px;color:var(--muted);margin:7px 0 0}
+.grp-row{display:flex;align-items:center;gap:6px;margin:0 0 6px;flex-wrap:wrap}
+.grp-row .grp-tag{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:4px 9px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.grp-row .grp-tag[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.grp-row .grp-mem{font-size:12.5px;flex:1;min-width:0}
+.grp-row .grp-del{border:0;background:transparent;color:var(--muted);font-size:13px;padding:2px 6px}
+.grp-row .grp-st{flex-basis:100%;font-size:12px;color:var(--muted);margin:-2px 0 2px}
+.grp-row .grp-st.bad{color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:8px;padding:4px 8px}
+.grp-pick{margin-top:6px;padding:8px;border:1px dashed var(--line);border-radius:10px}
+.grp-pick p{margin:0 0 6px;font-size:12.5px;color:var(--muted)}
 .grp-note.bad{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line);border-radius:9px;padding:6px 9px}
 .hint{font-size:12.5px;color:var(--muted);margin:10px 0 0}
 .row-btns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
@@ -121,6 +130,10 @@ table.plain td.l{text-align:left}
 .g-n span{display:block;background:var(--pbg);color:var(--pfg);border-radius:5px;padding:3px 0;font-weight:700;letter-spacing:-.02em;text-overflow:clip;overflow:hidden}
 .g-n span.g-long{letter-spacing:-.09em;font-size:.92em}
 .g-v{font-size:.78em;color:var(--muted);font-weight:700}
+.g-cn{font-size:.78em;color:var(--muted);font-weight:800;border-left:2.5px solid var(--strong)}
+.g-table col.g-col-l{width:5%}
+.g-table.g-many col.g-col-n{width:8.75%}
+.g-table.g-many col.g-col-v{width:4%}
 .g-rr td{border-bottom:1px solid var(--line)}
 .g-rr td.g-rb{background:var(--rest-bg);text-align:left;padding:2px 5px !important;font-size:.82em;color:var(--muted);white-space:normal;line-height:1.5}
 .g-rr td.g-t{background:var(--rest-bg)}
@@ -183,13 +196,15 @@ table.plain td.l{text-align:left}
   <aside id="settings" class="panel">
     <h2>설정</h2>
     <div class="field">
-      <label for="sel-n">인원</label>
-      <select id="sel-n"><option value="10">10명</option><option value="11">11명</option><option value="12">12명</option><option value="13">13명</option><option value="14">14명</option></select>
+      <label for="sel-c">코트</label>
+      <select id="sel-c"><option value="2">2면</option><option value="3">3면</option><option value="4">4면</option></select>
+      <label for="sel-n" style="margin-left:6px">인원</label>
+      <select id="sel-n"></select>
     </div>
     <div id="games-info" class="ginfo"></div>
     <div class="names" id="names"></div>
-    <div class="grp"><h3>꼭 한 번 같이 칠 4명</h3><div class="grp-list" id="grp-list"></div><p class="grp-note" id="grp-note"></p></div>
-    <p class="hint">이름 옆 버튼으로 사람마다 2/3/4/5게임을 지정합니다. 맨 오른쪽 버튼을 누를 때마다 <b>전체 → 첫판✕ → 막판✕</b>로 바뀝니다. 늦게 오는 사람은 첫판✕, 일찍 가는 사람은 막판✕로 두면 그 판에는 배정되지 않고, 남은 판에서 지정한 게임 수를 그대로 칩니다. 게임 수 합계 ÷ 8(코트 2면 × 4명)이 세션 수가 되고, 15:00부터 30분 단위로 진행됩니다. 이름은 실력 순서대로 입력하세요. 1번이 가장 잘 치는 사람이고, 순위 번호가 실력 점수로 쓰입니다. 입력하면 자동 저장되고 바로 다시 편성됩니다.</p>
+    <div class="grp"><h3>꼭 같이 칠 조합</h3><div id="grp-box"></div></div>
+    <p class="hint">이름 옆 버튼으로 사람마다 2/3/4/5게임을 지정합니다. 맨 오른쪽 버튼을 누를 때마다 <b>전체 → 첫판✕ → 막판✕ → 첫막✕</b>로 바뀝니다. 늦게 오는 사람은 첫판✕, 일찍 가는 사람은 막판✕, 늦게 와서 일찍 가는 사람은 첫막✕(첫판과 막판 둘 다 빠짐)로 두면 그 판에는 배정되지 않고, 남은 판에서 지정한 게임 수를 그대로 칩니다. 게임 수 합계 ÷ (코트 수 × 4명)이 세션 수가 되고, 15:00부터 30분 단위로 진행됩니다. 이름은 실력 순서대로 입력하세요. 1번이 가장 잘 치는 사람이고, 순위 번호가 실력 점수로 쓰입니다. 입력하면 자동 저장되고 바로 다시 편성됩니다.</p>
     <div class="row-btns">
       <button class="tb-btn" id="btn-reset" type="button">예시 이름으로</button>
     </div>
@@ -219,22 +234,26 @@ table.plain td.l{text-align:left}
 
 <script>
 /*ENGINE-START*/
-var SES = 6, SLOT = 8, START_MIN = 15 * 60;
+var SES = 6, COURTS = 2, SLOT = 8, START_MIN = 15 * 60;
+var CMIN = 2, CMAX = 4;   // 코트 수 선택 범위. 인원은 코트 × 4 + 1 ~ + 6명
+function setCourts(c){ COURTS = c; SLOT = 4 * c; }
+function nRange(c){ return [4 * c + 1, 4 * c + 6]; }
 var TIMES = [], ENDS = [];
 function hhmm(m){ return Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2); }
 var GMIN = 2, GMAX = 5;
-// 참가자별 제외: 0 = 없음, 1 = 첫판 제외(늦게 옴), 2 = 마지막판 제외(일찍 감). 해당 세션은 무조건 휴식
-function offAt(e, s){ return (e === 1 && s === 0) || (e === 2 && s === SES - 1); }
-// 같은 세션에서 빠지는 사람이 휴식 자리(인원 - 8)보다 많으면 편성 불가
+// 참가자별 제외(비트): 0 = 없음, 1 = 첫판 제외(늦게 옴), 2 = 마지막판 제외(일찍 감), 3 = 첫판·막판 둘 다 제외. 해당 세션은 무조건 휴식
+function offAt(e, s){ return ((e & 1) && s === 0) || ((e & 2) && s === SES - 1); }
+function nOff(e){ return (e & 1) + ((e >> 1) & 1); }   // 제외되는 판 수
+// 같은 세션에서 빠지는 사람이 휴식 자리(인원 - 코트 × 4)보다 많으면 편성 불가
 function exclIssue(n, ex){
-  var c1 = 0, c2 = 0; (ex || []).slice(0, n).forEach(function(e){ if (e === 1) c1++; else if (e === 2) c2++; });
+  var c1 = 0, c2 = 0; (ex || []).slice(0, n).forEach(function(e){ if (e & 1) c1++; if (e & 2) c2++; });
   return c1 > n - SLOT ? { which: '첫판', cnt: c1 } : c2 > n - SLOT ? { which: '마지막판', cnt: c2 } : null;
 }
-// 참가자별 게임 수(2~5) 합계 = 세션 수 × 8자리 (코트 2면). 합이 8의 배수이고, 누구도 칠 수 있는 세션 수(제외 판 빼고)보다 많이 칠 수 없어야 편성 가능
+// 참가자별 게임 수(2~5) 합계 = 세션 수 × (코트 수 × 4)자리. 합이 8의 배수이고, 누구도 칠 수 있는 세션 수(제외 판 빼고)보다 많이 칠 수 없어야 편성 가능
 function sessionsForGames(games, ex){
   var t = games.reduce(function(a, b){ return a + b; }, 0), k = t / SLOT;
   if (t % SLOT || exclIssue(games.length, ex)) return 0;
-  for (var i = 0; i < games.length; i++) if (games[i] > k - (ex && ex[i] ? 1 : 0)) return 0;
+  for (var i = 0; i < games.length; i++) if (games[i] > k - nOff(ex && ex[i] || 0)) return 0;
   return k;
 }
 // 인원별 기본 지정: 6세션(48자리) 이하에서 가능한 가장 긴 편성, 4게임은 위 순위부터
@@ -249,7 +268,7 @@ function fitGames(games, keep, ex){
   var n = games.length, t0 = games.reduce(function(a, b){ return a + b; }, 0), best = null, bd = Infinity;
   for (var target = Math.ceil(GMIN * n / SLOT) * SLOT; target <= GMAX * n; target += SLOT){
     // 사람마다 상한 = min(5, 세션 수 - 제외 판)
-    var cap = games.map(function(_, i){ return Math.min(GMAX, target / SLOT - (ex && ex[i] ? 1 : 0)); });
+    var cap = games.map(function(_, i){ return Math.min(GMAX, target / SLOT - nOff(ex && ex[i] || 0)); });
     if (Math.min.apply(null, cap) < GMIN || cap.reduce(function(a, b){ return a + b; }, 0) < target) continue;
     var d = Math.abs(target - t0); if (d > bd || (d === bd && target < t0)) continue;   // 같은 거리면 늘리는 쪽
     var g = games.map(function(x, i){ return Math.min(x, cap[i]); }), t = g.reduce(function(a, b){ return a + b; }, 0);
@@ -268,16 +287,18 @@ function fitGames(games, keep, ex){
 // lateStart: 첫 경기가 3세션 이후면 큰 벌점 (사실상 필수: 처음부터 1시간 기다리는 사람 없게)
 // 참가자별 게임 수는 하드 제약 (초기 배치에서 맞추고, 휴식 총횟수를 바꾸지 않는 이동만 사용)
 // 가중치: 페어 밸런스 최상 > 3연속 상 > 중복 만남 하 > 연속 휴식 소폭
-// group: '꼭 한 번 같이 칠 4명'이 한 코트에 모인 판이 없으면 큰 벌점 (사실상 필수)
+// group: '꼭 같이 칠 조합'마다, 그 조합이 이뤄진 판이 없으면 큰 벌점 (사실상 필수)
 var W = { pair: 20, rest: 20, triple: 25, partner: 2, opp: 1, restRun: 0.5, lateStart: 200, group: 3000 };
-// 꼭 같이 칠 4명(비트 마스크, 0 = 없음). 한 세션의 점수 = 출전한 멤버 수 + 한 코트에 모인 최다 멤버 수 (8이면 성공)
-var GRP = 0;
-function grpScore(p){
-  var g = 0, c1 = 0, c2 = 0;
-  for (var i = 0; i < 8; i++) if ((GRP >> p[i]) & 1){ g++; if (i < 4) c1++; else c2++; }
-  return g + Math.max(c1, c2);
+// 꼭 같이 칠 조합 목록. { m: 비트 마스크, n: 2 | 4 }
+// 4명 = 한 코트에서 같이(2:2), 2명 = 같은 편으로 한 번. 한 세션의 점수 = 출전한 멤버 수 + 한 코트(4명)/한 편(2명)에 모인 최다 멤버 수 (2n이면 성공)
+var GRPS = [], NOPROT = [];
+function gScore(g, p){
+  var c = 0, mx = 0;
+  for (var b = 0; b < SLOT; b += g.n){ var k = 0; for (var i = b; i < b + g.n; i++) if ((g.m >> p[i]) & 1) k++; c += k; if (k > mx) mx = k; }
+  return c + mx;
 }
-// 4명이 다 뛸 수 있는(아무도 제외되지 않은) 세션이 있어야 함
+function gSat(p){ var r = []; for (var k = 0; k < GRPS.length; k++) if (gScore(GRPS[k], p) === 2 * GRPS[k].n) r.push(k); return r; }
+// 조합 멤버가 다 뛸 수 있는(아무도 제외되지 않은) 세션이 있어야 함
 function groupOk(ids, ex){
   for (var s = 0; s < SES; s++) if (ids.every(function(i){ return !offAt(ex && ex[i], s); })) return true;
   return false;
@@ -292,7 +313,7 @@ var RUN_TBL;
 function setSessions(k){
   SES = k; TIMES = []; ENDS = [];
   for (var s = 0; s < SES; s++){ TIMES.push(hhmm(START_MIN + 30 * s)); ENDS.push(hhmm(START_MIN + 30 * (s + 1))); }
-  RUN_TBL = [[0, SES], [1, SES], [0, SES - 1]].map(function(r){
+  RUN_TBL = [[0, SES], [1, SES], [0, SES - 1], [1, SES - 1]].map(function(r){
     var lo = r[0], hi = r[1], tb = new Float64Array(1 << SES);
     for (var m = 0; m < (1 << SES); m++){
       var c = 0, run = 0, rr = 0;
@@ -317,7 +338,7 @@ function minTriples(games, ex){
   var g = games.map(function(x, i){ return x * 4 + (ex && ex[i] || 0); }).sort(function(a, b){ return b - a; });
   g.forEach(function(x){
     if (pats[x]) return;
-    var a = [], e = x & 3, lo = e === 1 ? 1 : 0, off = e === 1 ? 1 : e === 2 ? 1 << (S - 1) : 0;
+    var a = [], e = x & 3, lo = e & 1, off = (e & 1 ? 1 : 0) | (e & 2 ? 1 << (S - 1) : 0);
     for (m = 0; m < (1 << S); m++){
       if (popc(m) !== x >> 2 || !((m >> lo) & 3) || (m & off)) continue;
       var run = 0, mx = 0; for (s = 0; s < S; s++){ run = (m >> s) & 1 ? run + 1 : 0; if (run > mx) mx = run; }
@@ -331,7 +352,7 @@ function minTriples(games, ex){
     if (i === n) return true;
     for (var s = 0; s < S; s++) if (need - used[s] > n - i) return false;   // 남은 사람으로 못 채우는 휴식 자리
     var P = pats[g[i]], start = i > 0 && g[i - 1] === g[i] ? from : 0;
-    var fk = ((key * 16 + i) * 16 + t) * 128 + start;
+    var fk = ((key * 32 + i) * 32 + t) * 512 + start;
     if (fail.has(fk)) return false;
     for (var q = start; q < P.length; q++){
       if (P[q].tr > t) continue;
@@ -359,7 +380,7 @@ function makeCost(N, ex){
     mask.fill(0); pc.fill(0); oc.fill(0);
     for (s = 0; s < SES; s++){
       var p = st[s], bit = 1 << s;
-      for (k = 0; k < 8; k += 4){
+      for (k = 0; k < SLOT; k += 4){
         var a1 = p[k], a2 = p[k+1], b1 = p[k+2], b2 = p[k+3];
         var d = (a1 + a2) - (b1 + b2);          // 순위 합 차 (0번=1위)
         c += W.pair * d * d;
@@ -371,25 +392,38 @@ function makeCost(N, ex){
         x = ++oc[P(a2, b1)]; if (x > 1) c += W.opp * (2 * x - 3);
         x = ++oc[P(a2, b2)]; if (x > 1) c += W.opp * (2 * x - 3);
       }
-      for (i = 0; i < 8; i++) mask[p[i]] |= bit;
+      for (i = 0; i < SLOT; i++) mask[p[i]] |= bit;
     }
     for (i = 0; i < N; i++) c += restPen[i][mask[i]];
-    if (GRP){ var gb = 0; for (s = 0; s < SES; s++){ var g = grpScore(st[s]); if (g > gb) gb = g; } c += W.group * (8 - gb); }
+    for (var gi = 0; gi < GRPS.length; gi++){
+      var G = GRPS[gi], gb = 0;
+      for (s = 0; s < SES && gb < 2 * G.n; s++){ var g = gScore(G, st[s]); if (g > gb) gb = g; }
+      c += W.group * (2 * G.n - gb);
+    }
     return c;
   };
 }
 
 // 출전 인원이 바뀐 세션은 슬롯 교환으로 순위 합 균형을 바로 복구 (복합 이동)
-function balOf(p){ var d1 = p[0] + p[1] - p[2] - p[3], d2 = p[4] + p[5] - p[6] - p[7]; return d1 * d1 + d2 * d2 + (GRP ? 1000 * (8 - grpScore(p)) : 0); }
-function repair(p){
+// prot: 이 세션에서 지켜야 할 조합(이미 이뤄진 조합은 깨지 않음)
+function protPen(p, prot){ var c = 0; for (var k = 0; k < prot.length; k++){ var G = GRPS[prot[k]]; c += 1000 * (2 * G.n - gScore(G, p)); } return c; }
+var _dd = new Int32Array(64);
+function repair(p, prot){
+  prot = prot || NOPROT;
+  var C = SLOT >> 2, d = _dd;
   for (var r = 0; r < 4; r++){
-    var b0 = balOf(p); if (!b0) return;
-    var bi = -1, bj = -1, bv = b0;
-    for (var i = 0; i < 8; i++) for (var j = i + 1; j < 8; j++){
+    var b0 = 0;
+    for (var c = 0; c < C; c++){ var b = 4 * c; d[c] = p[b] + p[b + 1] - p[b + 2] - p[b + 3]; b0 += d[c] * d[c]; }
+    var pp0 = prot.length ? protPen(p, prot) : 0;
+    if (!b0 && !pp0) return;
+    var bi = -1, bj = -1, bv = b0 + pp0;
+    for (var i = 0; i < SLOT; i++) for (var j = i + 1; j < SLOT; j++){
       if ((i >> 1) === (j >> 1)) continue;
-      var t = p[i]; p[i] = p[j]; p[j] = t;
-      var v = balOf(p); if (v < bv){ bv = v; bi = i; bj = j; }
-      p[j] = p[i]; p[i] = t;
+      var ci = i >> 2, cj = j >> 2, si = (i >> 1) & 1 ? -1 : 1, sj = (j >> 1) & 1 ? -1 : 1, x = p[j] - p[i], v;
+      if (ci === cj){ var dn = d[ci] + si * x - sj * x; v = b0 - d[ci] * d[ci] + dn * dn; }
+      else { var di = d[ci] + si * x, dj = d[cj] - sj * x; v = b0 - d[ci] * d[ci] - d[cj] * d[cj] + di * di + dj * dj; }
+      if (prot.length && v < bv){ var t = p[i]; p[i] = p[j]; p[j] = t; v += protPen(p, prot); p[j] = p[i]; p[i] = t; }
+      if (v < bv){ bv = v; bi = i; bj = j; }
     }
     if (bi < 0) return;
     t = p[bi]; p[bi] = p[bj]; p[bj] = t;
@@ -399,21 +433,41 @@ function repair(p){
 function solve(N, seed, opt){
   opt = opt || {};
   var games = opt.games || defaultGames(N), ex = opt.excl || [];
-  GRP = 0; (opt.group || []).forEach(function(i){ GRP |= 1 << i; });
+  // groups: [[id, id, ...], ...] (2명 또는 4명)
+  GRPS = (opt.groups || []).map(function(ids){ var m = 0; ids.forEach(function(i){ m |= 1 << i; }); return { m: m, n: ids.length, ids: ids }; });
   var iters = opt.iters || 20000, R = opt.restarts || 5, T0 = 14, T1 = 0.02;
   var rnd = rng32(seed), cost = makeCost(N, ex), lnr = Math.log(T1 / T0), nr = N - SLOT;
   var best = null, bc = Infinity, ycand = new Int8Array(N), save1 = new Int8Array(N), save2 = new Int8Array(N);
   function sw(a, i, j){ var t = a[i]; a[i] = a[j]; a[j] = t; }
   function cp(src, dst){ for (var q = 0; q < N; q++) dst[q] = src[q]; }
+  // 조합 멤버를 한 코트(4명) / 한 편(2명) 자리에 놓고 나머지를 채움. 안 되면 null
+  function place(pl, gl){
+    var out = new Array(SLOT).fill(-1), used = {}, units = [];
+    gl = gl.slice().sort(function(x, y){ return GRPS[y].n - GRPS[x].n; });
+    for (var k = 0; k < gl.length; k++){
+      var G = GRPS[gl[k]], mem = pl.filter(function(x){ return (G.m >> x) & 1; });
+      if (mem.length < G.n || mem.some(function(x){ return used[x]; })) return null;
+      var cand = [];
+      for (var b = 0; b < SLOT; b += G.n){ var free = true; for (var i = b; i < b + G.n; i++) if (out[i] >= 0) free = false; if (free) cand.push(b); }
+      if (!cand.length) return null;
+      var b0 = cand[rnd() * cand.length | 0];
+      mem.forEach(function(x, q){ out[b0 + q] = x; used[x] = 1; });
+    }
+    var rest = pl.filter(function(x){ return !used[x]; }), r = 0;
+    for (var i2 = 0; i2 < SLOT; i2++) if (out[i2] < 0) out[i2] = rest[r++];
+    return out;
+  }
   // 초기 배치: 세션마다 여유(남은 출전 가능 세션 - 남은 게임)가 가장 적은 사람부터 뛰게 해 개인별 게임 수를 정확히 맞춤.
-  // 제외된 판에는 그 사람을 무조건 휴식 자리로. sg >= 0이면 그 세션에 '같이 칠 4명'을 한 코트로 넣음 (게임 수가 안 맞으면 null)
-  function build(sg){
+  // 제외된 판에는 그 사람을 무조건 휴식 자리로. asg[s] = 그 세션에 이뤄 줄 조합 번호들 (게임 수가 안 맞으면 null)
+  function build(asg){
     var st = [], rem = games.slice();
     for (var s = 0; s < SES; s++){
+      var gl = asg && asg[s] || NOPROT, fm = 0;
+      gl.forEach(function(k){ fm |= GRPS[k].m; });
       var a = [], slack = [], avl = []; for (var i = 0; i < N; i++){
         a.push(i);
         var av = 0; for (var u = s; u < SES; u++) if (!offAt(ex[i], u)) av++;
-        slack.push(offAt(ex[i], s) || rem[i] <= 0 ? 1e9 : s === sg && (GRP >> i) & 1 ? -1 : av - rem[i]); avl.push(av);   // 게임을 다 채운 사람도 휴식
+        slack.push(offAt(ex[i], s) || rem[i] <= 0 ? 1e9 : (fm >> i) & 1 ? -1 : av - rem[i]); avl.push(av);   // 게임을 다 채운 사람도 휴식
       }
       for (i = N - 1; i > 0; i--){ var j = rnd() * (i + 1) | 0; sw(a, i, j); }
       // 여유 많은 사람·제외된 사람이 뒤(휴식 자리)로. 여유가 같으면 뒤에 빠질 판이 있는 사람이 먼저 뜀
@@ -421,25 +475,30 @@ function solve(N, seed, opt){
       for (i = 0; i < SLOT; i++){ if (slack[a[i]] >= 1e9) return null; rem[a[i]]--; }
       var pl = a.slice(0, SLOT);
       for (i = SLOT - 1; i > 0; i--){ j = rnd() * (i + 1) | 0; sw(pl, i, j); }
-      if (s === sg){
-        var gm = pl.filter(function(x){ return (GRP >> x) & 1; }), ot = pl.filter(function(x){ return !((GRP >> x) & 1); });
-        if (gm.length < 4) return null;
-        pl = rnd() < 0.5 ? gm.concat(ot) : ot.concat(gm);
-      }
+      if (gl.length){ pl = place(pl, gl); if (!pl) return null; }
       st.push(pl.concat(a.slice(SLOT)));
-      repair(st[s]);
+      repair(st[s], gl);
     }
     for (i = 0; i < N; i++) if (rem[i]) return null;
     return st;
   }
+  // 조합마다 멤버가 모두 뛸 수 있는 세션 중 하나를 무작위로 골라 배정 (되도록 서로 다른 세션)
+  function randAsg(){
+    var asg = []; for (var s = 0; s < SES; s++) asg.push([]);
+    GRPS.forEach(function(G, k){
+      var ok = [];
+      for (var s = 0; s < SES; s++) if (G.ids.every(function(i){ return !offAt(ex[i], s); })) ok.push(s);
+      if (!ok.length) return;
+      var free = ok.filter(function(s){ return !asg[s].length; }), pool = free.length ? free : ok;
+      asg[pool[rnd() * pool.length | 0]].push(k);
+    });
+    return asg;
+  }
   for (var r = 0; r < R; r++){
     var st = null;
-    if (GRP){
-      var order = []; for (var s0 = 0; s0 < SES; s0++) order.push(s0);
-      for (s0 = SES - 1; s0 > 0; s0--){ var j0 = rnd() * (s0 + 1) | 0; sw(order, s0, j0); }
-      for (s0 = 0; s0 < SES && !st; s0++) st = build(order[s0]);
-    }
-    for (var tries = 0; !st && tries < 50; tries++) st = build(-1);
+    for (var tries = 0; GRPS.length && !st && tries < 40; tries++) st = build(randAsg());
+    for (tries = 0; !st && tries < 50; tries++) st = build(null);
+    if (!st) continue;
     var cur = cost(st);
     if (cur < bc){ bc = cur; best = st.map(function(x){ return x.slice(); }); }
     for (var it = 0; it < iters; it++){
@@ -448,24 +507,25 @@ function solve(N, seed, opt){
       cp(st[s1], save1);
       // (b) 한 세션 안의 출전↔휴식 교환은 개인별 게임 수를 바꾸므로 쓰지 않고, 같은 일을 두 세션에 걸쳐 하는 (c)만 사용
       if (m < 0.4){                                   // (a) 세션 안 슬롯 교환
-        i1 = rnd() * 8 | 0; j1 = rnd() * 8 | 0;
+        i1 = rnd() * SLOT | 0; j1 = rnd() * SLOT | 0;
         if ((i1 >> 1) === (j1 >> 1)) continue;
         sw(st[s1], i1, j1);
       } else {                                        // (c) 두 세션의 휴식 인원 맞교환
         if (SES < 2) continue;
         s2 = rnd() * (SES - 1) | 0; if (s2 >= s1) s2++;
         var A = st[s1], B = st[s2];
-        i1 = 8 + (rnd() * nr | 0);                    // x: s1에서 휴식
+        i1 = SLOT + (rnd() * nr | 0);                 // x: s1에서 휴식
         var x = A[i1], i2 = B.indexOf(x);
-        if (i2 >= 8 || offAt(ex[x], s1)) continue;     // x는 s2에서 뛰어야 하고, s1에서 뛸 수 있어야 함
+        if (i2 >= SLOT || offAt(ex[x], s1)) continue;  // x는 s2에서 뛰어야 하고, s1에서 뛸 수 있어야 함
         var nc0 = 0;
-        for (var q = 8; q < N; q++){ if (A.indexOf(B[q]) < 8 && !offAt(ex[B[q]], s2)) ycand[nc0++] = q; }
+        for (var q = SLOT; q < N; q++){ if (A.indexOf(B[q]) < SLOT && !offAt(ex[B[q]], s2)) ycand[nc0++] = q; }
         if (!nc0) continue;
         var j2 = ycand[rnd() * nc0 | 0];              // y: s2에서 휴식, s1에서 뛰는 사람
         j1 = A.indexOf(B[j2]);
         cp(B, save2);
+        var pa = GRPS.length ? gSat(A) : NOPROT, pb = GRPS.length ? gSat(B) : NOPROT;
         sw(A, i1, j1); sw(B, i2, j2);                 // s1: y 휴식, s2: x 휴식 (휴식 총횟수 유지)
-        repair(A); repair(B);
+        repair(A, pa); repair(B, pb);
       }
       var nc = cost(st), d = nc - cur;
       if (d <= 0 || rnd() < Math.exp(-d / T)){
@@ -477,10 +537,14 @@ function solve(N, seed, opt){
       }
     }
   }
-  // 4명이 한 코트에 모인 판 (없으면 -1)
-  var met = -1;
-  if (GRP) for (var s3 = 0; s3 < SES && met < 0; s3++) if (grpScore(best[s3]) === 8) met = s3;
-  return { st: best, cost: bc, groupAt: met };
+  // 조합마다 이뤄진 판: { s: 세션, court: 코트 번호(0부터) } (없으면 null)
+  var groupAt = GRPS.map(function(G){
+    for (var s = 0; s < SES; s++) if (gScore(G, best[s]) === 2 * G.n){
+      var p = best[s]; for (var i = 0; i < SLOT; i++) if ((G.m >> p[i]) & 1) return { s: s, court: i >> 2 };
+    }
+    return null;
+  });
+  return { st: best, cost: bc, groupAt: groupAt };
 }
 
 function analyze(st, N, ex){
@@ -490,7 +554,7 @@ function analyze(st, N, ex){
   var diffs = [];
   for (s = 0; s < SES; s++){
     var p = st[s];
-    for (var k = 0; k < 8; k += 4){
+    for (var k = 0; k < SLOT; k += 4){
       var A = [p[k], p[k+1]], B = [p[k+2], p[k+3]];
       diffs.push(Math.abs((A[0] + A[1]) - (B[0] + B[1])));
       pc[A[0]][A[1]]++; pc[A[1]][A[0]]++; pc[B[0]][B[1]]++; pc[B[1]][B[0]]++;
@@ -500,7 +564,7 @@ function analyze(st, N, ex){
   for (i = 0; i < N; i++){
     var run = 0, pl = players[i]; pl.first = 0;
     for (s = 0; s < SES; s++){
-      var on = st[s].indexOf(i) < 8;
+      var on = st[s].indexOf(i) < SLOT;
       pl.pattern += on ? '●' : offAt(ex[i], s) ? '–' : '○';
       if (on && !pl.first) pl.first = s + 1;
       if (on){ pl.games++; run++; if (run > pl.maxRun) pl.maxRun = run; if (run === 3) pl.triples++; }
@@ -522,7 +586,7 @@ function analyze(st, N, ex){
   return {
     players: players, pc: pc, oc: oc, diffs: diffs,
     restMean: mean, restSd: sd, restMin: minRests, restMax: maxRests, restIdeal: minRests >= idealMin && maxRests <= idealMax,
-    lateStarters: players.filter(function(p, i){ return p.first > (ex[i] === 1 ? 3 : 2); }).length,
+    lateStarters: players.filter(function(p, i){ return p.first > (ex[i] & 1 ? 3 : 2); }).length,
     triplePlayers: players.filter(function(p){ return p.maxRun >= 3; }).length,
     tripleRuns: players.reduce(function(a, p){ return a + p.triples; }, 0),
     diffSum: diffs.reduce(function(a, b){ return a + b; }, 0), diffMax: Math.max.apply(null, diffs),
@@ -652,27 +716,38 @@ function shortNames(names){
 /*ENGINE-END*/
 
 (function(){
-  var DEFAULT_NAMES = ['김민준','이서연','박도윤','최하은','정지호','강수아','조예준','윤지우','장시우','임하린','한주원','오서윤','서건우','신채원'];
+  var DEFAULT_NAMES = ['김민준','이서연','박도윤','최하은','정지호','강수아','조예준','윤지우','장시우','임하린','한주원','오서윤','서건우','신채원','권도현','황지아','안유준','송서아','홍민재','전수빈','고태윤','문예린'];
+  var MAXN = DEFAULT_NAMES.length;   // 코트 4면 × 4 + 6
   function load(k, d){ try { var v = localStorage.getItem('tb.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function save(k, v){ try { localStorage.setItem('tb.' + k, JSON.stringify(v)); } catch (e) {} }
 
   var state = {
-    n: [10, 11, 12, 13, 14].indexOf(load('n', 14)) >= 0 ? load('n', 14) : 14,
-    names: (function(){ var a = load('names', null); if (!Array.isArray(a) || a.length !== 14) a = DEFAULT_NAMES.slice(); return a.map(function(x, i){ return typeof x === 'string' ? x : DEFAULT_NAMES[i]; }); })(),
+    courts: (function(){ var c = load('courts', 2); return c === (c | 0) && c >= CMIN && c <= CMAX ? c : 2; })(),
+    n: 14,
+    names: (function(){ var a = load('names', null); if (!Array.isArray(a)) a = []; return DEFAULT_NAMES.map(function(d, i){ return typeof a[i] === 'string' ? a[i] : d; }); })(),
     seed: load('seed', 1) | 0 || 1,
     pgames: null,
     excl: null,
-    group: (function(){ var g = load('group', []); return Array.isArray(g) ? g.filter(function(x, i){ return x === (x | 0) && x >= 0 && x < 14 && g.indexOf(x) === i; }).slice(0, 4) : []; })(),
+    // 꼭 같이 칠 조합들 (각각 2명 또는 4명). 예전 저장값('group' 4명 하나)도 불러옴
+    groups: (function(){
+      function clean(g){ return Array.isArray(g) ? g.filter(function(x, i){ return x === (x | 0) && x >= 0 && x < MAXN && g.indexOf(x) === i; }).slice(0, 4) : []; }
+      var gs = load('groups', null);
+      if (!Array.isArray(gs)){ var g0 = clean(load('group', [])); gs = g0.length ? [g0] : []; }
+      return gs.map(clean);
+    })(),
+    gsel: -1,
     mode: ['detail', 'summary', 'extract'].indexOf(load('mode', 'summary')) >= 0 ? load('mode', 'summary') : 'summary',
     theme: ['auto', 'light', 'dark'].indexOf(load('theme', 'auto')) >= 0 ? load('theme', 'auto') : 'auto'
   };
+  setCourts(state.courts);
+  (function(){ var n = load('n', 14), r = nRange(state.courts); state.n = n === (n | 0) && n >= r[0] && n <= r[1] ? n : Math.min(r[1], r[0] + 5); })();
   var result = null, info = null, colors = null;
   (function(){
     var pg = load('pgames', null);
     var ok = pg && pg.n === state.n && Array.isArray(pg.g) && pg.g.length === state.n && pg.g.every(function(x){ return x >= GMIN && x <= GMAX; });
     state.pgames = ok ? pg.g.slice() : defaultGames(state.n);
     var xe = load('excl', null);
-    var xok = xe && xe.n === state.n && Array.isArray(xe.e) && xe.e.length === state.n && xe.e.every(function(x){ return x === 0 || x === 1 || x === 2; });
+    var xok = xe && xe.n === state.n && Array.isArray(xe.e) && xe.e.length === state.n && xe.e.every(function(x){ return x === 0 || x === 1 || x === 2 || x === 3; });
     state.excl = xok ? xe.e.slice() : new Array(state.n).fill(0);
   })();
   var $ = function(id){ return document.getElementById(id); };
@@ -702,6 +777,10 @@ function shortNames(names){
 
   // ---- 설정 ----
   function renderInputs(){
+    $('sel-c').value = String(state.courts);
+    var r = nRange(state.courts), oh = '';
+    for (var v0 = r[0]; v0 <= r[1]; v0++) oh += '<option value="' + v0 + '">' + v0 + '명</option>';
+    $('sel-n').innerHTML = oh;
     $('sel-n').value = String(state.n);
     var h = '';
     for (var i = 0; i < state.n; i++){
@@ -711,48 +790,77 @@ function shortNames(names){
       for (var v = GMIN; v <= GMAX; v++) h += '<button type="button" data-gi="' + i + '" data-g="' + v + '" aria-pressed="' + (g === v) + '">' + v + '</button>';
       h += '</span>';
       var x = state.excl[i];
-      h += '<button type="button" class="xsel" data-xi="' + i + '" data-x="' + x + '" title="누를 때마다 전체 → 첫판 제외(늦게 옴) → 마지막판 제외(일찍 감)" aria-label="' + (i + 1) + '번 ' + XLABEL[x] + '">' + XSHORT[x] + '</button>';
+      h += '<button type="button" class="xsel" data-xi="' + i + '" data-x="' + x + '" title="누를 때마다 전체 → 첫판 제외(늦게 옴) → 마지막판 제외(일찍 감) → 첫판·막판 둘 다 제외" aria-label="' + (i + 1) + '번 ' + XLABEL[x] + '">' + XSHORT[x] + '</button>';
     }
     $('names').innerHTML = h;
     renderGamesInfo(); renderGroup();
   }
-  var XSHORT = ['전체', '첫판✕', '막판✕'], XLABEL = ['제외 없음', '첫판 제외', '마지막판 제외'];
+  var XSHORT = ['전체', '첫판✕', '막판✕', '첫막✕'], XLABEL = ['제외 없음', '첫판 제외', '마지막판 제외', '첫판·막판 제외'];
   function saveEx(){ save('excl', { n: state.n, e: state.excl }); }
-  // ---- 꼭 같이 칠 4명 ----
-  function activeGroup(){ var g = state.group.filter(function(i){ return i < state.n; }); return g.length === 4 ? g : null; }
-  function saveGroup(){ save('group', state.group); }
+  // ---- 꼭 같이 칠 조합 (여러 개, 각 2명 = 같은 편 / 4명 = 한 코트) ----
+  function grpIds(g){ return g.filter(function(i){ return i < state.n; }); }
+  // 적용되는 조합: 2명 또는 4명을 고른 것. [{ k: state.groups 번호, ids }]
+  function activeGroups(){
+    var out = [];
+    state.groups.forEach(function(g, k){ var ids = grpIds(g); if (ids.length === 2 || ids.length === 4) out.push({ k: k, ids: ids }); });
+    return out;
+  }
+  function saveGroup(){ save('groups', state.groups); }
+  function grpResult(k){
+    if (!result || !result.groupAt) return undefined;
+    var ag = activeGroups();
+    for (var q = 0; q < ag.length; q++) if (ag[q].k === k) return result.groupAt[q];
+    return undefined;
+  }
+  function grpKind(n){ return n === 4 ? '한 코트' : '같은 편'; }
   function renderGroup(){
     var nm = names(), sh = shortNames(nm), h = '';
-    for (var i = 0; i < state.n; i++) h += '<button type="button" data-gp="' + i + '" aria-pressed="' + (state.group.indexOf(i) >= 0) + '" title="' + esc(nm[i]) + '">' + esc(sh[i]) + '</button>';
-    $('grp-list').innerHTML = h;
-    var sel = state.group.filter(function(i){ return i < state.n; }), el = $('grp-note'), g = activeGroup();
-    el.className = 'grp-note';
-    if (!sel.length) el.textContent = '이름을 눌러 4명을 고르면, 그 4명이 한 코트에서 꼭 한 번 같이 칩니다. 고르지 않으면 평소대로 편성해요.';
-    else if (!g) el.textContent = '4명을 골라야 적용돼요. 지금 ' + sel.length + '명 골랐어요.';
-    else if (result && result.groupAt >= 0){
-      var s = result.groupAt, k = result.st[s].slice(0, 4).indexOf(g[0]) >= 0 ? 1 : 2;
-      el.textContent = TIMES[s] + ' ' + k + '번 코트에서 같이 쳐요.';
-    } else if (result){
-      el.className = 'grp-note bad';
-      el.textContent = groupProblem(g) || '이 조건으로는 4명을 한 코트에 모으지 못했어요. 게임 수나 첫판/막판 제외를 바꾸거나 다른 조합으로 다시 편성해 보세요.';
-    } else el.textContent = '';
+    if (state.gsel >= state.groups.length) state.gsel = -1;
+    state.groups.forEach(function(g, k){
+      var ids = grpIds(g), st = '', bad = false;
+      if (ids.length !== 2 && ids.length !== 4){ st = '2명(같은 편) 또는 4명(한 코트)을 골라야 적용돼요. 지금 ' + ids.length + '명.'; bad = ids.length > 0 || state.gsel !== k; }
+      else {
+        var at = grpResult(k), pb = groupProblem(ids);
+        if (pb){ st = pb; bad = true; }
+        else if (at) st = TIMES[at.s] + ' ' + (at.court + 1) + '번 코트에서 ' + (ids.length === 4 ? '같이 쳐요.' : '같은 편으로 쳐요.');
+        else if (result){ st = '이 조건으로는 이 조합을 넣지 못했어요. 게임 수나 첫판/막판 제외를 바꾸거나 다른 조합으로 다시 편성해 보세요.'; bad = true; }
+      }
+      h += '<div class="grp-row"><button type="button" class="grp-tag" data-gs="' + k + '" aria-pressed="' + (state.gsel === k) + '">조합 ' + (k + 1) + '</button>';
+      h += '<span class="grp-mem">' + (ids.length ? byName(ids, sh).map(function(id){ return esc(sh[id]); }).join('·') + (ids.length === 2 || ids.length === 4 ? ' <small style="color:var(--muted)">(' + grpKind(ids.length) + ')</small>' : '') : '<span style="color:var(--muted)">아직 아무도 안 골랐어요</span>') + '</span>';
+      h += '<button type="button" class="grp-del" data-gd="' + k + '" aria-label="조합 ' + (k + 1) + ' 지우기" title="지우기">✕</button>';
+      if (st) h += '<span class="grp-st' + (bad ? ' bad' : '') + '">' + esc(st) + '</span>';
+      h += '</div>';
+    });
+    if (state.gsel >= 0){
+      var cur = state.groups[state.gsel];
+      h += '<div class="grp-pick"><p><b>조합 ' + (state.gsel + 1) + '</b>에 넣을 사람을 누르세요. 2명이면 같은 편으로 한 번, 4명이면 한 코트에서 한 번 같이 칩니다.</p><div class="grp-list">';
+      for (var i = 0; i < state.n; i++) h += '<button type="button" data-gp="' + i + '" aria-pressed="' + (cur.indexOf(i) >= 0) + '" title="' + esc(nm[i]) + '">' + esc(sh[i]) + '</button>';
+      h += '</div><div class="row-btns" style="margin-top:8px"><button class="tb-btn" type="button" data-gdone="1">다 골랐어요</button></div></div>';
+    }
+    h += '<div class="row-btns" style="margin-top:6px"><button class="tb-btn" type="button" data-gadd="1">+ 조합 추가</button></div>';
+    if (!state.groups.length) h += '<p class="grp-note">꼭 같이 쳐야 하는 사람들이 있으면 조합을 추가하세요. 조합은 여러 개 넣을 수 있어요. 없으면 평소대로 편성해요.</p>';
+    $('grp-box').innerHTML = h;
   }
   function groupProblem(g){
-    if (!sessionsForGames(state.pgames, state.excl)) return '';
-    setSessions(sessionsForGames(state.pgames, state.excl));
-    return groupOk(g, state.excl) ? '' : '고른 4명이 모두 칠 수 있는 판이 없어요(첫판✕와 막판✕가 섞여 있고 세션이 짧음). 제외 설정을 바꿔 주세요.';
+    var k = sessionsForGames(state.pgames, state.excl);
+    if (!k) return '';
+    setSessions(k);
+    return groupOk(g, state.excl) ? '' : '고른 사람이 모두 칠 수 있는 판이 없어요(첫판✕와 막판✕가 섞여 있고 세션이 짧음). 제외 설정을 바꿔 주세요.';
   }
-  function groupLine(sh){
-    var g = activeGroup(); if (!g || !result || result.groupAt < 0) return '';
-    var s = result.groupAt, k = result.st[s].slice(0, 4).indexOf(g[0]) >= 0 ? 1 : 2;
-    return '같이 치는 4명: ' + byName(g, sh).map(function(id){ return sh[id]; }).join('·') + ' → ' + TIMES[s] + ' ' + k + '번 코트';
+  function groupLines(sh){
+    var out = [];
+    activeGroups().forEach(function(g, q){
+      var at = result && result.groupAt && result.groupAt[q]; if (!at) return;
+      out.push((g.ids.length === 4 ? '같이 치는 4명: ' : '같은 편 2명: ') + byName(g.ids, sh).map(function(id){ return sh[id]; }).join('·') + ' → ' + TIMES[at.s] + ' ' + (at.court + 1) + '번 코트');
+    });
+    return out;
   }
   function totalGames(){ return state.pgames.reduce(function(a, b){ return a + b; }, 0); }
   function renderGamesInfo(){
     var t = totalGames(), k = sessionsForGames(state.pgames, state.excl), el = $('games-info'), xi = exclIssue(state.n, state.excl);
     if (xi){
       el.className = 'ginfo bad';
-      el.innerHTML = xi.which + ' 제외가 ' + xi.cnt + '명이에요. ' + state.n + '명이면 한 판에 ' + (state.n - SLOT) + '명까지만 쉴 수 있어서, ' + xi.which + ' 제외는 ' + (state.n - SLOT) + '명 이하로 줄여 주세요.';
+      el.innerHTML = xi.which + ' 제외가 ' + xi.cnt + '명이에요(첫막✕ 포함). ' + state.n + '명 · 코트 ' + COURTS + '면이면 한 판에 ' + (state.n - SLOT) + '명까지만 쉴 수 있어서, ' + xi.which + ' 제외는 ' + (state.n - SLOT) + '명 이하로 줄여 주세요.';
     } else if (k){
       var cnt = [];
       for (var v = GMAX; v >= GMIN; v--){ var c = state.pgames.filter(function(g){ return g === v; }).length; if (c) cnt.push(v + '게임 ' + c + '명'); }
@@ -762,8 +870,8 @@ function shortNames(names){
     } else {
       var f = fitGames(state.pgames, state.lastGi, state.excl), ft = f.reduce(function(a, b){ return a + b; }, 0), nm = names(), ch = [];
       f.forEach(function(g, i){ if (g !== state.pgames[i]) ch.push(esc(nm[i]) + ' ' + state.pgames[i] + '→' + g); });
-      var over = -1; state.pgames.forEach(function(g, i){ if (over < 0 && g > t / SLOT - (state.excl[i] ? 1 : 0)) over = i; });
-      var why = t % SLOT ? '8(코트 2면 × 4명)의 배수가 아니라' : esc(nm[over]) + ' 님은 ' + (t / SLOT - (state.excl[over] ? 1 : 0)) + '세션만 칠 수 있는데 ' + state.pgames[over] + '게임이라';
+      var over = -1; state.pgames.forEach(function(g, i){ if (over < 0 && g > t / SLOT - nOff(state.excl[i])) over = i; });
+      var why = t % SLOT ? SLOT + '(코트 ' + COURTS + '면 × 4명)의 배수가 아니라' : esc(nm[over]) + ' 님은 ' + (t / SLOT - nOff(state.excl[over])) + '세션만 칠 수 있는데 ' + state.pgames[over] + '게임이라';
       el.className = 'ginfo bad';
       el.innerHTML = '합계 <b>' + t + '경기</b>는 ' + why + ' 편성할 수 없어요. ' + ch.join(', ') + (/[3]$/.test(ch[ch.length - 1]) ? '으로' : '로') + ' 바꾸면 ' + ft + '경기 = ' + (ft / SLOT) + '세션이 돼요.<br><button class="tb-btn" type="button" data-fit="1">자동으로 맞추기</button>';
     }
@@ -778,13 +886,24 @@ function shortNames(names){
       state.pgames[i] = g; state.lastGi = i; savePg(); renderInputs(); recompute();
     } else if (b.hasAttribute('data-xi')){
       var xi = +b.getAttribute('data-xi');
-      state.excl[xi] = (state.excl[xi] + 1) % 3; saveEx(); renderInputs(); recompute();
+      state.excl[xi] = (state.excl[xi] + 1) % 4; saveEx(); renderInputs(); recompute();
     } else if (b.hasAttribute('data-gp')){
-      var gp = +b.getAttribute('data-gp'), at = state.group.indexOf(gp);
-      state.group = state.group.filter(function(i){ return i < state.n; });
-      if (at >= 0) state.group.splice(state.group.indexOf(gp), 1);
-      else if (state.group.length >= 4){ toast('4명까지만 고를 수 있어요'); return; }
-      else state.group.push(gp);
+      if (state.gsel < 0) return;
+      var gp = +b.getAttribute('data-gp'), cg = grpIds(state.groups[state.gsel]), at = cg.indexOf(gp);
+      if (at >= 0) cg.splice(at, 1);
+      else if (cg.length >= 4){ toast('한 조합은 4명까지만 고를 수 있어요'); return; }
+      else cg.push(gp);
+      state.groups[state.gsel] = cg;
+      saveGroup(); renderGroup(); recompute();
+    } else if (b.hasAttribute('data-gadd')){
+      state.groups.push([]); state.gsel = state.groups.length - 1; saveGroup(); renderGroup();
+    } else if (b.hasAttribute('data-gs')){
+      var gs = +b.getAttribute('data-gs'); state.gsel = state.gsel === gs ? -1 : gs; renderGroup();
+    } else if (b.hasAttribute('data-gdone')){
+      state.gsel = -1; renderGroup();
+    } else if (b.hasAttribute('data-gd')){
+      var gd = +b.getAttribute('data-gd');
+      state.groups.splice(gd, 1); if (state.gsel === gd) state.gsel = -1; else if (state.gsel > gd) state.gsel--;
       saveGroup(); renderGroup(); recompute();
     } else if (b.hasAttribute('data-fit')) applyFit();
   });
@@ -796,7 +915,14 @@ function shortNames(names){
     clearTimeout(tmr); tmr = setTimeout(renderAll, 250);   // 이름만 바뀌면 재계산 불필요
   });
   // 인원을 바꾸면 그 인원의 기본 지정(6세션 이하에서 가장 긴 편성, 4게임은 위 순위부터)으로 다시 시작
-  $('sel-n').onchange = function(){ state.n = +this.value; save('n', state.n); state.pgames = defaultGames(state.n); savePg(); state.excl = new Array(state.n).fill(0); saveEx(); renderInputs(); recompute(); };
+  function resetForN(){ save('n', state.n); state.pgames = defaultGames(state.n); savePg(); state.excl = new Array(state.n).fill(0); saveEx(); renderInputs(); recompute(); }
+  $('sel-n').onchange = function(){ state.n = +this.value; resetForN(); };
+  // 코트 수를 바꾸면 인원 범위(코트 × 4 + 1 ~ + 6)도 바뀜. 지금 인원이 범위 밖이면 휴식 자리가 지금과 같아지도록 맞춤
+  $('sel-c').onchange = function(){
+    var c = +this.value, r = nRange(c), n = state.n + 4 * (c - state.courts);
+    state.courts = c; save('courts', c); setCourts(c);
+    state.n = Math.max(r[0], Math.min(r[1], n)); resetForN();
+  };
   $('btn-reset').onclick = function(){ state.names = DEFAULT_NAMES.slice(); save('names', state.names); renderInputs(); renderAll(); };
   $('btn-reroll').onclick = function(){ state.seed = (Math.random() * 2147483646 | 0) + 1; save('seed', state.seed); recompute(); };
 
@@ -808,7 +934,7 @@ function shortNames(names){
       var k = sessionsForGames(state.pgames, state.excl);
       if (!k){ result = null; document.getElementById('main').classList.remove('busy'); renderInvalid(); return; }
       setSessions(k);
-      result = solve(state.n, state.seed, { games: state.pgames.slice(), excl: state.excl.slice(), group: activeGroup() || [] });
+      result = solve(state.n, state.seed, { games: state.pgames.slice(), excl: state.excl.slice(), groups: activeGroups().map(function(g){ return g.ids; }) });
       info = analyze(result.st, state.n, state.excl);
       info.minTr = minTriples(state.pgames, state.excl);
       document.getElementById('main').classList.remove('busy');
@@ -837,9 +963,9 @@ function shortNames(names){
   // 첫판/마지막판 제외 명단 (이름 가나다순)
   function exclText(nm){
     var sh = shortNames(nm), out = [];
-    [1, 2].forEach(function(e){
+    [1, 2, 3].forEach(function(e){
       var ids = []; for (var i = 0; i < state.n; i++) if (state.excl[i] === e) ids.push(i);
-      if (ids.length) out.push(['', '첫판 제외', '마지막판 제외'][e] + ': ' + byName(ids, sh).map(function(id){ return sh[id]; }).join(', '));
+      if (ids.length) out.push(['', '첫판 제외', '마지막판 제외', '첫판·막판 제외'][e] + ': ' + byName(ids, sh).map(function(id){ return sh[id]; }).join(', '));
     });
     return out.join(' · ');
   }
@@ -859,25 +985,44 @@ function shortNames(names){
   function tierText(){ return colors.tiers.map(function(t){ return t.name + ' ' + t.from + '~' + t.to + '번'; }).join(' · '); }
   // 경기 수 명단은 순위(실력대)가 드러나지 않게 색 없이 가나다순으로
   function byName(ids, sh){ return ids.slice().sort(function(a, b){ return sh[a].localeCompare(sh[b], 'ko'); }); }
+  // 표 모양: 코트 2면은 한 줄에 1·2번 코트. 3면 이상은 한 세션을 여러 줄로(한 줄에 코트 2개, 코트 번호 칸 추가)
+  function tableHead(C, cls){
+    var many = C > 2, h = '<table class="g-table' + (many ? ' g-many' : '') + (cls ? ' ' + cls : '') + '"><colgroup><col class="g-col-t">';
+    for (var c = 0; c < 2; c++) h += (many ? '<col class="g-col-l">' : '') + '<col class="g-col-n"><col class="g-col-n"><col class="g-col-v"><col class="g-col-n"><col class="g-col-n">';
+    h += '</colgroup><thead><tr><th class="g-th g-t">시작</th>';
+    h += many ? '<th class="g-th" colspan="12">코트별 대진 (왼쪽 숫자 = 코트 번호)</th>' : '<th class="g-th" colspan="5">1번 코트</th><th class="g-th g-c2" colspan="5">2번 코트</th>';
+    return h + '</tr></thead><tbody>';
+  }
+  // 세션 한 개의 경기 줄들. cellFn(k) = 슬롯 k(0..)의 <td>, timeTd = 첫 줄의 시간 칸
+  function sessionRows(C, timeTd, cellFn){
+    var h = '', many = C > 2;
+    for (var c0 = 0; c0 < C; c0 += 2){
+      h += '<tr class="g-tr">' + (c0 ? '<td class="g-t"></td>' : timeTd);
+      for (var c = c0; c < c0 + 2; c++){
+        var b = 4 * c;
+        if (c >= C){ h += '<td class="g-cn"></td><td colspan="5"></td>'; continue; }
+        if (many) h += '<td class="g-cn">' + (c + 1) + '</td>';
+        h += cellFn(b, !many && c === 1 ? 'g-c2' : '') + cellFn(b + 1) + '<td class="g-v">vs</td>' + cellFn(b + 2) + cellFn(b + 3);
+      }
+      h += '</tr>';
+    }
+    return h;
+  }
+  function restColspan(C){ return C > 2 ? 12 : 10; }
   function renderSummary(nm, sh){
     var st = result.st, h = '';
-    h += '<div class="g-wrap"><div class="g-head"><b>테니스 복식 대진표</b><span>' + state.n + '명 · ' + SES + '세션 · ' + TIMES[0] + '–' + ENDS[SES - 1] + '</span></div>';
-    h += '<table class="g-table"><colgroup><col class="g-col-t">';
-    for (var c = 0; c < 2; c++) h += '<col class="g-col-n"><col class="g-col-n"><col class="g-col-v"><col class="g-col-n"><col class="g-col-n">';
-    h += '</colgroup><thead><tr><th class="g-th g-t">시작</th><th class="g-th" colspan="5">1번 코트</th><th class="g-th g-c2" colspan="5">2번 코트</th></tr></thead><tbody>';
-    function cell(id, extra){ var long = Array.from(sh[id]).length > 2; return '<td class="g-n ' + (extra || '') + '"><span class="pc' + id + (long ? ' g-long' : '') + '" title="' + esc(nm[id]) + '">' + esc(sh[id]) + '</span></td>'; }
+    h += '<div class="g-wrap"><div class="g-head"><b>테니스 복식 대진표</b><span>' + state.n + '명 · 코트 ' + COURTS + '면 · ' + SES + '세션 · ' + TIMES[0] + '–' + ENDS[SES - 1] + '</span></div>';
+    h += tableHead(COURTS);
     for (var s = 0; s < SES; s++){
       var p = st[s];
-      h += '<tr class="g-tr"><td class="g-t">' + TIMES[s] + '</td>';
-      h += cell(p[0]) + cell(p[1]) + '<td class="g-v">vs</td>' + cell(p[2]) + cell(p[3]);
-      h += cell(p[4], 'g-c2') + cell(p[5]) + '<td class="g-v">vs</td>' + cell(p[6]) + cell(p[7]) + '</tr>';
-      var rs = byName(p.slice(8), sh);
-      h += '<tr class="g-rr"><td class="g-t"></td><td class="g-rb" colspan="10">휴식 ' + rs.map(function(id){ return '<span class="g-chip pc' + id + '">' + esc(sh[id]) + '</span>'; }).join('') + '</td></tr>';
+      h += sessionRows(COURTS, '<td class="g-t">' + TIMES[s] + '</td>', function(k, extra){ var id = p[k], long = Array.from(sh[id]).length > 2; return '<td class="g-n ' + (extra || '') + '"><span class="pc' + id + (long ? ' g-long' : '') + '" title="' + esc(nm[id]) + '">' + esc(sh[id]) + '</span></td>'; });
+      var rs = byName(p.slice(SLOT), sh);
+      h += '<tr class="g-rr"><td class="g-t"></td><td class="g-rb" colspan="' + restColspan(COURTS) + '">휴식 ' + rs.map(function(id){ return '<span class="g-chip pc' + id + '">' + esc(sh[id]) + '</span>'; }).join('') + '</td></tr>';
     }
     h += '</tbody></table>';
     h += '<div class="g-foot"><p class="g-stat">휴식 <b>' + restLabel() + '씩</b> · 3연속 <b>' + info.triplePlayers + '명</b></p>';
     var xs = exclText(nm); if (xs) h += '<p class="g-stat">' + esc(xs) + '</p>';
-    var gl = groupLine(sh); if (gl) h += '<p class="g-stat">' + esc(gl) + '</p>';
+    groupLines(sh).forEach(function(gl){ h += '<p class="g-stat">' + esc(gl) + '</p>'; });
     var gs = groups();
     if (gs.length === 1) {
       h += '<div class="g-grp"><span class="g-lbl">전원 ' + gs[0].games + '경기</span></div>';
@@ -900,7 +1045,7 @@ function shortNames(names){
     h += q('휴식 편차', restLabel(), '표준편차 ' + info.restSd.toFixed(2) + (info.restIdeal ? ' · 최소 편차' : ''));
     h += q('3연속 인원', info.triplePlayers + '명', '3연속 구간 ' + info.tripleRuns + '건');
     h += q('늦은 첫 경기', info.lateStarters + '명', '첫 경기가 3세션 이후인 사람');
-    h += q('팀 실력차', info.diffSum === 0 ? '0' : '합 ' + info.diffSum, info.diffMax === 0 ? '12경기 모두 순위 합 동일' : '최대 ' + info.diffMax);
+    h += q('팀 실력차', info.diffSum === 0 ? '0' : '합 ' + info.diffSum, info.diffMax === 0 ? (SES * COURTS) + '경기 모두 순위 합 동일' : '최대 ' + info.diffMax);
     h += q('중복 만남', '같은 편 ' + info.partnerDup + ' · 상대 ' + info.oppDup, '2회 이상 만난 쌍 ' + info.pairsMet2 + ' · 최다 ' + Math.max(info.maxPartner, info.maxOpp) + '회');
     h += '</div>';
     function q(k, v, s){ return '<div class="q"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="s">' + s + '</div></div>'; }
@@ -909,12 +1054,12 @@ function shortNames(names){
     for (var s = 0; s < SES; s++){
       var p = st[s];
       h += '<div class="card"><div class="card-h"><b>' + TIMES[s] + ' – ' + ENDS[s] + '</b><span>' + (s + 1) + '세션</span></div>';
-      for (var k = 0; k < 2; k++){
+      for (var k = 0; k < COURTS; k++){
         var b = 4 * k, sa = p[b] + p[b + 1] + 2, sb = p[b + 2] + p[b + 3] + 2;
         h += '<div class="court"><div class="court-h"><span>' + (k + 1) + '번 코트</span><span>순위 합 ' + sa + ' : ' + sb + '</span></div>';
         h += '<div class="vs"><div class="team">' + chip(p[b]) + chip(p[b + 1]) + '</div><div class="vs-mid">vs</div><div class="team">' + chip(p[b + 2]) + chip(p[b + 3]) + '</div></div></div>';
       }
-      h += '<div class="rest">휴식 ' + p.slice(8).sort(function(a, b){ return a - b; }).map(function(id){ return '<span class="chip pc' + id + '">' + esc(nm[id]) + '</span>'; }).join('') + '</div></div>';
+      h += '<div class="rest">휴식 ' + p.slice(SLOT).sort(function(a, b){ return a - b; }).map(function(id){ return '<span class="chip pc' + id + '">' + esc(nm[id]) + '</span>'; }).join('') + '</div></div>';
     }
     h += '</div>';
     h += '<h3>참가자별</h3><div class="tbl-wrap"><table class="plain"><thead><tr><th>순위</th><th>이름</th><th>경기</th><th>휴식</th><th>최대연속</th><th>패턴 (●경기 ○휴식 –제외)</th></tr></thead><tbody>';
@@ -941,16 +1086,16 @@ function shortNames(names){
   // ---- 추출: 편집 → 저장 → 사진으로 저장 ----
   // 편집본(draft)은 글자 그대로 저장된다. 편성 결과가 바뀌어도 사용자가 고친 편집본은 덮어쓰지 않는다.
   var draft = null, xDirty = false;
-  function bracketSig(){ return JSON.stringify([state.n, state.seed, names(), state.pgames, state.excl, activeGroup()]); }
+  function bracketSig(){ return JSON.stringify([state.courts, state.n, state.seed, names(), state.pgames, state.excl, activeGroups()]); }
   function draftOk(d){
     return d && typeof d.title === 'string' && typeof d.sub === 'string' && typeof d.notes === 'string' && Array.isArray(d.rows) && d.rows.length > 0 &&
-      d.rows.every(function(r){ return r && typeof r.t === 'string' && typeof r.rest === 'string' && Array.isArray(r.p) && r.p.length === 8 && r.p.every(function(x){ return typeof x === 'string'; }); });
+      d.rows.every(function(r){ return r && typeof r.t === 'string' && typeof r.rest === 'string' && Array.isArray(r.p) && r.p.length >= 8 && r.p.length % 4 === 0 && r.p.length === d.rows[0].p.length && r.p.every(function(x){ return typeof x === 'string'; }); });
   }
   function draftFromResult(){
     var nm = names(), sh = shortNames(nm), st = result.st, L = [];
     L.push('휴식 ' + restLabel() + '씩 · 3연속 ' + info.triplePlayers + '명');
     var xs = exclText(nm); if (xs) L.push(xs);
-    var gl = groupLine(sh); if (gl) L.push(gl);
+    groupLines(sh).forEach(function(gl){ L.push(gl); });
     var gs = groups();
     if (gs.length === 1) L.push('전원 ' + gs[0].games + '경기');
     else gs.forEach(function(g){ L.push(g.games + '경기: ' + byName(g.ids, sh).map(function(id){ return sh[id]; }).join(', ')); });
@@ -958,9 +1103,9 @@ function shortNames(names){
     var rows = [];
     for (var s = 0; s < SES; s++){
       var p = st[s];
-      rows.push({ t: TIMES[s], p: p.slice(0, 8).map(function(id){ return sh[id]; }), rest: byName(p.slice(8), sh).map(function(id){ return sh[id]; }).join(', ') });
+      rows.push({ t: TIMES[s], p: p.slice(0, SLOT).map(function(id){ return sh[id]; }), rest: byName(p.slice(SLOT), sh).map(function(id){ return sh[id]; }).join(', ') });
     }
-    return { sig: bracketSig(), edited: false, title: '테니스 복식 대진표', sub: state.n + '명 · ' + SES + '세션 · ' + TIMES[0] + '–' + ENDS[SES - 1], rows: rows, notes: L.join('\n') };
+    return { sig: bracketSig(), edited: false, title: '테니스 복식 대진표', sub: state.n + '명 · 코트 ' + COURTS + '면 · ' + SES + '세션 · ' + TIMES[0] + '–' + ENDS[SES - 1], rows: rows, notes: L.join('\n') };
   }
   // 칸에 적힌 이름이 참가자(줄임 이름 또는 전체 이름)와 같으면 그 사람 색을 쓴다
   function nameIndex(){
@@ -983,15 +1128,12 @@ function shortNames(names){
     h += '<button class="tb-btn x-pri" type="button" data-x="png">사진으로 저장</button></div>';
     h += '<div id="x-stale"></div>';
     h += '<div class="x-head"><input class="x-in x-title" data-k="title" value="' + esc(draft.title) + '" aria-label="제목"><input class="x-in" data-k="sub" value="' + esc(draft.sub) + '" aria-label="부제"></div>';
-    h += '<table class="g-table x-table"><colgroup><col class="g-col-t">';
-    for (var c = 0; c < 2; c++) h += '<col class="g-col-n"><col class="g-col-n"><col class="g-col-v"><col class="g-col-n"><col class="g-col-n">';
-    h += '</colgroup><thead><tr><th class="g-th g-t">시작</th><th class="g-th" colspan="5">1번 코트</th><th class="g-th g-c2" colspan="5">2번 코트</th></tr></thead><tbody>';
+    var DC = draft.rows[0].p.length / 4;
+    h += tableHead(DC, 'x-table');
     draft.rows.forEach(function(r, s){
-      function cell(k, extra){ return '<td class="g-n ' + (extra || '') + '"><input class="x-in' + pcClass(m, r.p[k]) + '" data-r="' + s + '" data-c="' + k + '" value="' + esc(r.p[k]) + '" aria-label="' + (s + 1) + '세션 ' + (k < 4 ? 1 : 2) + '번 코트 ' + (k % 4 + 1) + '번째"></td>'; }
-      h += '<tr class="g-tr"><td class="g-t"><input class="x-in" data-r="' + s + '" data-k="t" value="' + esc(r.t) + '" aria-label="' + (s + 1) + '세션 시작 시간"></td>';
-      h += cell(0) + cell(1) + '<td class="g-v">vs</td>' + cell(2) + cell(3);
-      h += cell(4, 'g-c2') + cell(5) + '<td class="g-v">vs</td>' + cell(6) + cell(7) + '</tr>';
-      h += '<tr class="g-rr"><td class="g-t"></td><td class="g-rb" colspan="10"><input class="x-in" data-r="' + s + '" data-k="rest" value="' + esc(r.rest) + '" placeholder="휴식 (쉼표로 구분)" aria-label="' + (s + 1) + '세션 휴식"></td></tr>';
+      function cell(k, extra){ return '<td class="g-n ' + (extra || '') + '"><input class="x-in' + pcClass(m, r.p[k]) + '" data-r="' + s + '" data-c="' + k + '" value="' + esc(r.p[k]) + '" aria-label="' + (s + 1) + '세션 ' + ((k >> 2) + 1) + '번 코트 ' + (k % 4 + 1) + '번째"></td>'; }
+      h += sessionRows(DC, '<td class="g-t"><input class="x-in" data-r="' + s + '" data-k="t" value="' + esc(r.t) + '" aria-label="' + (s + 1) + '세션 시작 시간"></td>', cell);
+      h += '<tr class="g-rr"><td class="g-t"></td><td class="g-rb" colspan="' + restColspan(DC) + '"><input class="x-in" data-r="' + s + '" data-k="rest" value="' + esc(r.rest) + '" placeholder="휴식 (쉼표로 구분)" aria-label="' + (s + 1) + '세션 휴식"></td></tr>';
     });
     h += '</tbody></table>';
     h += '<textarea class="x-notes" data-k="notes" aria-label="아래 안내 문구">' + esc(draft.notes) + '</textarea>';
@@ -1060,30 +1202,38 @@ function shortNames(names){
     fitText(d.sub, tw * .55, 15); text(d.sub, x0 + tw, y + 17, 'right', C.muted);
     y += 30 + 12;
     // 표
-    var cT = tw * .12, cN = tw * .0975, cV = tw * .05, top = y;
-    var xs = [x0 + cT]; // 각 열의 왼쪽 x
-    [cN, cN, cV, cN, cN, cN, cN, cV, cN, cN].forEach(function(w, i){ xs.push(xs[i] + w); });
-    var nameX = [0, 1, 3, 4, 5, 6, 8, 9].map(function(i){ return xs[i]; });
+    var DC = d.rows[0].p.length / 4, many = DC > 2;
+    var cT = tw * .12, cL = many ? tw * .05 : 0, cN = tw * (many ? .0875 : .0975), cV = tw * (many ? .04 : .05), top = y;
+    var bx = [x0 + cT, x0 + cT + cL + 4 * cN + cV];   // 왼쪽/오른쪽 코트 묶음의 시작 x
+    function slotX(b, q){ return bx[b] + cL + q * cN + (q >= 2 ? cV : 0); }
+    var xs = [bx[0], 0, 0, 0, 0, bx[1]];   // 세로 굵은 선 위치
     var hh = 34;
     font(13, true);
     text('시작', x0 + cT / 2, y + hh / 2, 'center', C.muted);
-    text('1번 코트', (xs[0] + xs[5]) / 2, y + hh / 2, 'center', C.muted);
-    text('2번 코트', (xs[5] + xs[10]) / 2, y + hh / 2, 'center', C.muted);
+    if (many) text('코트별 대진 (왼쪽 숫자 = 코트 번호)', (bx[0] + x0 + tw) / 2, y + hh / 2, 'center', C.muted);
+    else { text('1번 코트', (bx[0] + bx[1]) / 2, y + hh / 2, 'center', C.muted); text('2번 코트', (bx[1] + x0 + tw) / 2, y + hh / 2, 'center', C.muted); }
     y += hh;
     if (paint){ ctx.fillStyle = C.line; ctx.fillRect(x0, y - .5, tw, 1); }
     var gh = 44, chipH = 26;
     d.rows.forEach(function(r, s){
-      // 경기 줄
+      // 경기 줄 (코트 2개씩 한 줄)
       fitText(r.t, cT - 6, 17, true); text(r.t, x0 + cT / 2, y + gh / 2, 'center', C.ink);
-      r.p.forEach(function(nmTxt, k){
-        var cx = nameX[k], c = colorOf(nmTxt), t = nmTxt.trim();
-        if (paint && t){ rr(cx + 3, y + (gh - 32) / 2, cN - 6, 32, 6); ctx.fillStyle = c ? c.bg : C.chip; ctx.fill(); }
-        fitText(t, cN - 10, 16, true); text(t, cx + cN / 2, y + gh / 2 + 1, 'center', c ? c.fg : C.ink);
-      });
-      font(12, true); text('vs', xs[2] + cV / 2, y + gh / 2, 'center', C.muted); text('vs', xs[7] + cV / 2, y + gh / 2, 'center', C.muted);
-      y += gh;
+      for (var c0 = 0; c0 < DC; c0 += 2){
+        if (c0 && paint){ ctx.fillStyle = C.line; ctx.fillRect(bx[0], y - .5, x0 + tw - bx[0], 1); }
+        for (var b = 0; b < 2 && c0 + b < DC; b++){
+          var cc = c0 + b;
+          if (many){ font(13, true); text(String(cc + 1), bx[b] + cL / 2, y + gh / 2, 'center', C.muted); }
+          for (var q = 0; q < 4; q++){
+            var nmTxt = r.p[4 * cc + q], cx = slotX(b, q), c = colorOf(nmTxt), t = nmTxt.trim();
+            if (paint && t){ rr(cx + 3, y + (gh - 32) / 2, cN - 6, 32, 6); ctx.fillStyle = c ? c.bg : C.chip; ctx.fill(); }
+            fitText(t, cN - 10, 16, true); text(t, cx + cN / 2, y + gh / 2 + 1, 'center', c ? c.fg : C.ink);
+          }
+          font(12, true); text('vs', bx[b] + cL + 2 * cN + cV / 2, y + gh / 2, 'center', C.muted);
+        }
+        y += gh;
+      }
       // 휴식 줄 (칩을 줄바꿈하며 배치)
-      var names_ = splitRest(r.rest), lx = xs[0] + 8, maxX = x0 + tw - 6, lines = 1, pos = [];
+      var names_ = splitRest(r.rest), lx = bx[0] + 8, maxX = x0 + tw - 6, lines = 1, pos = [];
       font(13, true); var lblW = ctx.measureText('휴식').width + 8, cx2 = lx + lblW, ly = 0;
       names_.forEach(function(t){
         font(13.5, true); var w = Math.min(ctx.measureText(t).width + 12, maxX - lx - lblW);
@@ -1106,7 +1256,8 @@ function shortNames(names){
       if (paint && s < d.rows.length - 1){ ctx.fillStyle = C.line; ctx.fillRect(x0, y - .5, tw, 1); }
     });
     if (paint){
-      ctx.fillStyle = C.strong; ctx.fillRect(xs[0] - 1.25, top, 2.5, y - top); ctx.fillRect(xs[5] - 1.25, top, 2.5, y - top);
+      ctx.fillStyle = C.strong; ctx.fillRect(xs[0] - 1.25, top, 2.5, y - top);
+      var vt = many ? top + hh : top; ctx.fillRect(xs[5] - 1.25, vt, 2.5, y - vt);   // 3면 이상은 머리글이 가운데를 가로지르므로 그 아래부터
       rr(x0 + .5, top + .5, tw - 1, y - top - 1, 10); ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.stroke();
     }
     y += 14;
@@ -1149,16 +1300,18 @@ function shortNames(names){
   // ---- 복사 ----
   function bracketText(){
     var nm = names(), sh = shortNames(nm), st = result.st, L = [];
-    L.push('🎾 테니스 복식 대진표 · ' + state.n + '명 · 코트 2면 · ' + TIMES[0] + '~' + ENDS[SES - 1]);
+    L.push('🎾 테니스 복식 대진표 · ' + state.n + '명 · 코트 ' + COURTS + '면 · ' + TIMES[0] + '~' + ENDS[SES - 1]);
     for (var s = 0; s < SES; s++){
-      var p = st[s], t = function(a, b){ return sh[a] + '·' + sh[b]; };
-      L.push(TIMES[s] + '  1코트 ' + t(p[0], p[1]) + ' vs ' + t(p[2], p[3]) + '  |  2코트 ' + t(p[4], p[5]) + ' vs ' + t(p[6], p[7]));
-      L.push('       휴식: ' + byName(p.slice(8), sh).map(function(id){ return sh[id]; }).join(', '));
+      var p = st[s], t = function(a, b){ return sh[a] + '·' + sh[b]; }, cs = [];
+      for (var c = 0; c < COURTS; c++){ var b = 4 * c; cs.push((c + 1) + '코트 ' + t(p[b], p[b + 1]) + ' vs ' + t(p[b + 2], p[b + 3])); }
+      if (COURTS === 2) L.push(TIMES[s] + '  ' + cs.join('  |  '));
+      else { L.push(TIMES[s]); cs.forEach(function(x){ L.push('   ' + x); }); }
+      L.push('       휴식: ' + byName(p.slice(SLOT), sh).map(function(id){ return sh[id]; }).join(', '));
     }
     L.push('');
     L.push('휴식 ' + restLabel() + '씩 · 3연속 ' + info.triplePlayers + '명');
     var xs = exclText(nm); if (xs) L.push(xs);
-    var gl = groupLine(sh); if (gl) L.push(gl);
+    groupLines(sh).forEach(function(gl){ L.push(gl); });
     var gs = groups();
     gs.forEach(function(g){ L.push(g.games + '경기: ' + byName(g.ids, sh).map(function(id){ return sh[id]; }).join(', ')); });
     if (gs.length > 1) L.push('※ ' + gs[gs.length - 1].games + '경기 하시는 분들은 경기 간격이 뜰 수 있으니 일찍 오셔서 몸을 충분히 풀어 주세요!');
