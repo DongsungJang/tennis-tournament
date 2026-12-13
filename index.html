@@ -45,6 +45,8 @@ body.mode-summary .layout{padding-top:10px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
 #settings h2{font-size:15px;margin:0 0 10px}
 .field{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.field input[type="time"]{padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--card);min-width:0}
+.field label{white-space:nowrap}
 .field select{padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
 .names{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;gap:5px 6px;align-items:center}
 .xsel{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:5px 0;width:58px;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;letter-spacing:-.03em}
@@ -201,10 +203,19 @@ table.plain td.l{text-align:left}
       <label for="sel-n" style="margin-left:6px">인원</label>
       <select id="sel-n"></select>
     </div>
+    <div class="field tm-row">
+      <label for="tm-start">시간</label>
+      <input type="time" id="tm-start" step="300"> ~ <input type="time" id="tm-end" step="300">
+    </div>
+    <div class="field">
+      <label for="tm-dur">한 세션</label>
+      <select id="tm-dur"><option value="15">15분</option><option value="20">20분</option><option value="25">25분</option><option value="30">30분</option><option value="35">35분</option><option value="40">40분</option><option value="45">45분</option><option value="50">50분</option><option value="60">60분</option><option value="90">90분</option></select>
+      <span id="tm-cap" style="font-size:12.5px;color:var(--muted)"></span>
+    </div>
     <div id="games-info" class="ginfo"></div>
     <div class="names" id="names"></div>
     <div class="grp"><h3>꼭 같이 칠 조합</h3><div id="grp-box"></div></div>
-    <p class="hint">이름 옆 버튼으로 사람마다 2/3/4/5게임을 지정합니다. 맨 오른쪽 버튼을 누를 때마다 <b>전체 → 첫판✕ → 막판✕ → 첫막✕</b>로 바뀝니다. 늦게 오는 사람은 첫판✕, 일찍 가는 사람은 막판✕, 늦게 와서 일찍 가는 사람은 첫막✕(첫판과 막판 둘 다 빠짐)로 두면 그 판에는 배정되지 않고, 남은 판에서 지정한 게임 수를 그대로 칩니다. 게임 수 합계 ÷ (코트 수 × 4명)이 세션 수가 되고, 15:00부터 30분 단위로 진행됩니다. 이름은 실력 순서대로 입력하세요. 1번이 가장 잘 치는 사람이고, 순위 번호가 실력 점수로 쓰입니다. 입력하면 자동 저장되고 바로 다시 편성됩니다.</p>
+    <p class="hint">이름 옆 버튼으로 사람마다 2/3/4/5게임을 지정합니다. 맨 오른쪽 버튼을 누를 때마다 <b>전체 → 첫판✕ → 막판✕ → 첫막✕</b>로 바뀝니다. 늦게 오는 사람은 첫판✕, 일찍 가는 사람은 막판✕, 늦게 와서 일찍 가는 사람은 첫막✕(첫판과 막판 둘 다 빠짐)로 두면 그 판에는 배정되지 않고, 남은 판에서 지정한 게임 수를 그대로 칩니다. 게임 수 합계 ÷ (코트 수 × 4명)이 세션 수가 되고, 위에서 정한 시작 시각부터 한 세션 길이 단위로 진행됩니다. 세션이 종료 시각을 넘거나 일찍 끝나면 안내와 함께 <b>시간에 맞추기</b> 버튼이 나옵니다. 이름은 실력 순서대로 입력하세요. 1번이 가장 잘 치는 사람이고, 순위 번호가 실력 점수로 쓰입니다. 입력하면 자동 저장되고 바로 다시 편성됩니다.</p>
     <div class="row-btns">
       <button class="tb-btn" id="btn-reset" type="button">예시 이름으로</button>
     </div>
@@ -234,12 +245,12 @@ table.plain td.l{text-align:left}
 
 <script>
 /*ENGINE-START*/
-var SES = 6, COURTS = 2, SLOT = 8, START_MIN = 15 * 60;
+var SES = 6, COURTS = 2, SLOT = 8, START_MIN = 15 * 60, DUR = 30;   // 시작 시각(분), 한 세션 길이(분)
 var CMIN = 2, CMAX = 4;   // 코트 수 선택 범위. 인원은 코트 × 4 + 1 ~ + 6명
 function setCourts(c){ COURTS = c; SLOT = 4 * c; }
 function nRange(c){ return [4 * c + 1, 4 * c + 6]; }
 var TIMES = [], ENDS = [];
-function hhmm(m){ return Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2); }
+function hhmm(m){ m = ((m % 1440) + 1440) % 1440; return Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2); }
 var GMIN = 2, GMAX = 5;
 // 참가자별 제외(비트): 0 = 없음, 1 = 첫판 제외(늦게 옴), 2 = 마지막판 제외(일찍 감), 3 = 첫판·막판 둘 다 제외. 해당 세션은 무조건 휴식
 function offAt(e, s){ return ((e & 1) && s === 0) || ((e & 2) && s === SES - 1); }
@@ -256,21 +267,25 @@ function sessionsForGames(games, ex){
   for (var i = 0; i < games.length; i++) if (games[i] > k - nOff(ex && ex[i] || 0)) return 0;
   return k;
 }
-// 인원별 기본 지정: 6세션(48자리) 이하에서 가능한 가장 긴 편성, 4게임은 위 순위부터
-function defaultGames(n){
-  var total = Math.min(6 * SLOT, Math.floor(4 * n / SLOT) * SLOT), k = total - 3 * n, g = [];
-  for (var i = 0; i < n; i++) g.push(i < k ? 4 : 3);
+// 인원별 기본 지정: cap세션(기본 6, 시간 설정이 있으면 그 안에 들어가는 세션 수) 이하에서 1인 4게임 이하로 가능한 가장 긴 편성, 많이 치는 쪽은 위 순위부터
+function defaultGames(n, cap){
+  cap = cap > 0 ? cap : 6;
+  var total = Math.min(cap * SLOT, Math.floor(4 * n / SLOT) * SLOT), g = [];
+  if (total < GMIN * n) total = Math.ceil(GMIN * n / SLOT) * SLOT;
+  var base = Math.max(GMIN, Math.min(GMAX - 1, Math.floor(total / n))), extra = total - base * n;
+  for (var i = 0; i < n; i++) g.push(i < extra ? base + 1 : base);
   return g;
 }
 // 편성할 수 없는 지정이면 가장 가까운 편성 가능한 합계로 맞춘 제안
 // (줄일 땐 아래 순위부터 가장 많은 게임을 1씩, 늘릴 땐 위 순위부터 가장 적은 게임을 1씩. 세션 수보다 많은 게임은 세션 수로)
-function fitGames(games, keep, ex){
-  var n = games.length, t0 = games.reduce(function(a, b){ return a + b; }, 0), best = null, bd = Infinity;
-  for (var target = Math.ceil(GMIN * n / SLOT) * SLOT; target <= GMAX * n; target += SLOT){
+// aim: 이 합계에 가장 가깝게(기본 = 지금 합계), maxT: 이 합계를 넘지 않게(시간 안에 맞추기)
+function fitGames(games, keep, ex, aim, maxT){
+  var n = games.length, t0 = games.reduce(function(a, b){ return a + b; }, 0), best = null, bd = Infinity, a0 = aim || t0;
+  for (var target = Math.ceil(GMIN * n / SLOT) * SLOT; target <= GMAX * n && (!maxT || target <= maxT); target += SLOT){
     // 사람마다 상한 = min(5, 세션 수 - 제외 판)
     var cap = games.map(function(_, i){ return Math.min(GMAX, target / SLOT - nOff(ex && ex[i] || 0)); });
     if (Math.min.apply(null, cap) < GMIN || cap.reduce(function(a, b){ return a + b; }, 0) < target) continue;
-    var d = Math.abs(target - t0); if (d > bd || (d === bd && target < t0)) continue;   // 같은 거리면 늘리는 쪽
+    var d = Math.abs(target - a0); if (d > bd || (d === bd && target < a0)) continue;   // 같은 거리면 늘리는 쪽
     var g = games.map(function(x, i){ return Math.min(x, cap[i]); }), t = g.reduce(function(a, b){ return a + b; }, 0);
     // keep(방금 바꾼 사람)은 되도록 건드리지 않음
     for (var pass = 0; pass < 2 && t !== target; pass++){
@@ -312,7 +327,7 @@ function rng32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; var t = Ma
 var RUN_TBL;
 function setSessions(k){
   SES = k; TIMES = []; ENDS = [];
-  for (var s = 0; s < SES; s++){ TIMES.push(hhmm(START_MIN + 30 * s)); ENDS.push(hhmm(START_MIN + 30 * (s + 1))); }
+  for (var s = 0; s < SES; s++){ TIMES.push(hhmm(START_MIN + DUR * s)); ENDS.push(hhmm(START_MIN + DUR * (s + 1))); }
   RUN_TBL = [[0, SES], [1, SES], [0, SES - 1], [1, SES - 1]].map(function(r){
     var lo = r[0], hi = r[1], tb = new Float64Array(1 << SES);
     for (var m = 0; m < (1 << SES); m++){
@@ -736,16 +751,38 @@ function shortNames(names){
       return gs.map(clean);
     })(),
     gsel: -1,
+    // 시간: 시작·종료 시각(0시부터 분), 한 세션 길이(분)
+    time: (function(){
+      var t = load('time', null), ok = t && [t.start, t.end, t.dur].every(function(x){ return x === (x | 0) && x >= 0 && x < 1440; }) && t.dur >= 10;
+      return ok ? { start: t.start, end: t.end, dur: t.dur } : { start: 15 * 60, end: 18 * 60, dur: 30 };
+    })(),
     mode: ['detail', 'summary', 'extract'].indexOf(load('mode', 'summary')) >= 0 ? load('mode', 'summary') : 'summary',
     theme: ['auto', 'light', 'dark'].indexOf(load('theme', 'auto')) >= 0 ? load('theme', 'auto') : 'auto'
   };
   setCourts(state.courts);
+  START_MIN = state.time.start; DUR = state.time.dur;
+  // 종료 시각 안에 들어가는 세션 수 (종료가 시작보다 이르면 0 = 제한 없음)
+  function maxSes(){ var span = state.time.end - state.time.start; return span > 0 ? Math.floor(span / state.time.dur) : 0; }
+  function toMin(v){ var m = /^(\d{1,2}):(\d{2})/.exec(v || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+  function pad2(x){ return ('0' + x).slice(-2); }
+  function toVal(m){ return pad2(Math.floor(m / 60) % 24) + ':' + pad2(m % 60); }
+  function renderTime(){
+    $('tm-start').value = toVal(state.time.start); $('tm-end').value = toVal(state.time.end); $('tm-dur').value = String(state.time.dur);
+    if (!$('tm-dur').value){ $('tm-dur').insertAdjacentHTML('beforeend', '<option value="' + state.time.dur + '">' + state.time.dur + '분</option>'); $('tm-dur').value = String(state.time.dur); }
+    var m = maxSes(); $('tm-cap').textContent = m ? '최대 ' + m + '세션' : '종료 시각을 시작보다 늦게';
+  }
+  function onTime(){
+    var a = toMin($('tm-start').value), b = toMin($('tm-end').value), d = +$('tm-dur').value;
+    if (a == null || b == null || !d) return;
+    state.time = { start: a, end: b, dur: d }; save('time', state.time);
+    START_MIN = a; DUR = d; renderTime(); renderGamesInfo(); recompute();
+  }
   (function(){ var n = load('n', 14), r = nRange(state.courts); state.n = n === (n | 0) && n >= r[0] && n <= r[1] ? n : Math.min(r[1], r[0] + 5); })();
   var result = null, info = null, colors = null;
   (function(){
     var pg = load('pgames', null);
     var ok = pg && pg.n === state.n && Array.isArray(pg.g) && pg.g.length === state.n && pg.g.every(function(x){ return x >= GMIN && x <= GMAX; });
-    state.pgames = ok ? pg.g.slice() : defaultGames(state.n);
+    state.pgames = ok ? pg.g.slice() : defaultGames(state.n, maxSes());
     var xe = load('excl', null);
     var xok = xe && xe.n === state.n && Array.isArray(xe.e) && xe.e.length === state.n && xe.e.every(function(x){ return x === 0 || x === 1 || x === 2 || x === 3; });
     state.excl = xok ? xe.e.slice() : new Array(state.n).fill(0);
@@ -866,9 +903,17 @@ function shortNames(names){
       for (var v = GMAX; v >= GMIN; v--){ var c = state.pgames.filter(function(g){ return g === v; }).length; if (c) cnt.push(v + '게임 ' + c + '명'); }
       el.className = 'ginfo';
       var xs = exclText(names());
-      el.innerHTML = cnt.join(' · ') + ' = 합계 <b>' + t + '경기</b><br>' + k + '세션 · ' + hhmm(START_MIN) + '~' + hhmm(START_MIN + 30 * k) + (xs ? '<br>' + esc(xs) : '');
+      var ms = maxSes(), tw = '';
+      if (ms && k > ms){
+        el.className = 'ginfo bad';
+        tw = '<br>종료 ' + hhmm(state.time.end) + '보다 <b>' + (k * DUR - (state.time.end - START_MIN)) + '분 늦게</b> 끝나요. 이 시간엔 ' + ms + '세션까지 돼요.' + (fitTime() ? '<br><button class="tb-btn" type="button" data-tfit="1">시간에 맞추기</button>' : ' 인원이나 코트 수를 바꿔 주세요.');
+      } else if (ms && k < ms){
+        var ft = fitTime();
+        tw = '<br>종료 ' + hhmm(state.time.end) + '보다 ' + ((state.time.end - START_MIN) - k * DUR) + '분 일찍 끝나요.' + (ft && ft.reduce(function(a, b){ return a + b; }, 0) > t ? ' <button class="tb-btn" type="button" data-tfit="1">시간 꽉 채우기</button>' : '');
+      }
+      el.innerHTML = cnt.join(' · ') + ' = 합계 <b>' + t + '경기</b><br>' + k + '세션 × ' + DUR + '분 · ' + hhmm(START_MIN) + '~' + hhmm(START_MIN + DUR * k) + tw + (xs ? '<br>' + esc(xs) : '');
     } else {
-      var f = fitGames(state.pgames, state.lastGi, state.excl), ft = f.reduce(function(a, b){ return a + b; }, 0), nm = names(), ch = [];
+      var f = fitAny(), ft = f.reduce(function(a, b){ return a + b; }, 0), nm = names(), ch = [];
       f.forEach(function(g, i){ if (g !== state.pgames[i]) ch.push(esc(nm[i]) + ' ' + state.pgames[i] + '→' + g); });
       var over = -1; state.pgames.forEach(function(g, i){ if (over < 0 && g > t / SLOT - nOff(state.excl[i])) over = i; });
       var why = t % SLOT ? SLOT + '(코트 ' + COURTS + '면 × 4명)의 배수가 아니라' : esc(nm[over]) + ' 님은 ' + (t / SLOT - nOff(state.excl[over])) + '세션만 칠 수 있는데 ' + state.pgames[over] + '게임이라';
@@ -876,7 +921,12 @@ function shortNames(names){
       el.innerHTML = '합계 <b>' + t + '경기</b>는 ' + why + ' 편성할 수 없어요. ' + ch.join(', ') + (/[3]$/.test(ch[ch.length - 1]) ? '으로' : '로') + ' 바꾸면 ' + ft + '경기 = ' + (ft / SLOT) + '세션이 돼요.<br><button class="tb-btn" type="button" data-fit="1">자동으로 맞추기</button>';
     }
   }
-  function applyFit(){ var f = fitGames(state.pgames, state.lastGi, state.excl); if (!f) return; state.pgames = f; savePg(); renderInputs(); recompute(); }
+  // 종료 시각 안에 들어가는 가장 긴 편성으로 게임 수 맞춤
+  function fitTime(){ var ms = maxSes(); return ms ? fitGames(state.pgames, state.lastGi, state.excl, ms * SLOT, ms * SLOT) : null; }
+  function applyTimeFit(){ var f = fitTime(); if (!f) return; state.pgames = f; savePg(); renderInputs(); recompute(); }
+  // 편성 불가일 때: 되도록 종료 시각 안에서, 안 되면 가장 가까운 합계로
+  function fitAny(){ var ms = maxSes(); return (ms && fitGames(state.pgames, state.lastGi, state.excl, 0, ms * SLOT)) || fitGames(state.pgames, state.lastGi, state.excl); }
+  function applyFit(){ var f = fitAny(); if (!f) return; state.pgames = f; savePg(); renderInputs(); recompute(); }
   function savePg(){ save('pgames', { n: state.n, g: state.pgames }); }
   $('settings').addEventListener('click', function(e){
     var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
@@ -906,6 +956,7 @@ function shortNames(names){
       state.groups.splice(gd, 1); if (state.gsel === gd) state.gsel = -1; else if (state.gsel > gd) state.gsel--;
       saveGroup(); renderGroup(); recompute();
     } else if (b.hasAttribute('data-fit')) applyFit();
+    else if (b.hasAttribute('data-tfit')) applyTimeFit();
   });
   $('main').addEventListener('click', function(e){ if (e.target.hasAttribute && e.target.hasAttribute('data-fit')) applyFit(); });
   var tmr = null;
@@ -915,7 +966,8 @@ function shortNames(names){
     clearTimeout(tmr); tmr = setTimeout(renderAll, 250);   // 이름만 바뀌면 재계산 불필요
   });
   // 인원을 바꾸면 그 인원의 기본 지정(6세션 이하에서 가장 긴 편성, 4게임은 위 순위부터)으로 다시 시작
-  function resetForN(){ save('n', state.n); state.pgames = defaultGames(state.n); savePg(); state.excl = new Array(state.n).fill(0); saveEx(); renderInputs(); recompute(); }
+  function resetForN(){ save('n', state.n); state.pgames = defaultGames(state.n, maxSes()); savePg(); state.excl = new Array(state.n).fill(0); saveEx(); renderInputs(); recompute(); }
+  $('tm-start').onchange = onTime; $('tm-end').onchange = onTime; $('tm-dur').onchange = onTime;
   $('sel-n').onchange = function(){ state.n = +this.value; resetForN(); };
   // 코트 수를 바꾸면 인원 범위(코트 × 4 + 1 ~ + 6)도 바뀜. 지금 인원이 범위 밖이면 휴식 자리가 지금과 같아지도록 맞춤
   $('sel-c').onchange = function(){
@@ -1086,7 +1138,7 @@ function shortNames(names){
   // ---- 추출: 편집 → 저장 → 사진으로 저장 ----
   // 편집본(draft)은 글자 그대로 저장된다. 편성 결과가 바뀌어도 사용자가 고친 편집본은 덮어쓰지 않는다.
   var draft = null, xDirty = false;
-  function bracketSig(){ return JSON.stringify([state.courts, state.n, state.seed, names(), state.pgames, state.excl, activeGroups()]); }
+  function bracketSig(){ return JSON.stringify([state.time, state.courts, state.n, state.seed, names(), state.pgames, state.excl, activeGroups()]); }
   function draftOk(d){
     return d && typeof d.title === 'string' && typeof d.sub === 'string' && typeof d.notes === 'string' && Array.isArray(d.rows) && d.rows.length > 0 &&
       d.rows.every(function(r){ return r && typeof r.t === 'string' && typeof r.rest === 'string' && Array.isArray(r.p) && r.p.length >= 8 && r.p.length % 4 === 0 && r.p.length === d.rows[0].p.length && r.p.every(function(x){ return typeof x === 'string'; }); });
@@ -1336,7 +1388,7 @@ function shortNames(names){
   };
   $('copy-close').onclick = function(){ $('copy-dlg').classList.remove('open'); };
 
-  applyTheme(); applyMode(); renderInputs(); recompute();
+  applyTheme(); applyMode(); renderTime(); renderInputs(); recompute();
 })();
 </script>
 </body>
